@@ -1,0 +1,232 @@
+{
+  "as_of_date": "2026-11-30",
+  "code_version": {
+    "git_commit": "7b4ceb769a467d3d37eff842cc56d40fa1063a88",
+    "working_tree_dirty": false
+  },
+  "command": "threshold-scan",
+  "data_overrides": {},
+  "dividend_mode": "smoothed_weekly",
+  "dropped_incomplete_weeks": 0,
+  "prepared_input_sha256": "2c869a5c33d63c7c1a2c93d0bb0952a6741f1779ed65c82f2a70cd5663ce0342",
+  "run_timestamp": "2026-11-30T17:56:53+01:00",
+  "shared_input": true,
+  "shared_input_statement": "all grid points used one shared prepared data/calendar input: one PreparedRun (weeks, market data, signal series, dividends, CPI) loaded, validated and aligned once; only the scanned strategy parameter differs",
+  "sources": [
+    {
+      "adapter": "monthly",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.cpi_file",
+      "date_convention": "first_day_of_month",
+      "excluded": [],
+      "extra": {
+        "imputed_months": [
+          "2025-10"
+        ]
+      },
+      "first_key": null,
+      "last_key": null,
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/CPIAUCNS.csv",
+      "raw_first_date": "1913-01-01",
+      "raw_last_date": "2026-08-01",
+      "raw_rows": 1364,
+      "resolved_via_alias": false,
+      "role": "cpi",
+      "segments": [],
+      "sha256": "f79e3a78837142293449cee4a1a9b1da7be677fb3e989ffb2ef48e8e7cf4cdd7",
+      "source_label": "US CPI-U / CPIAUCNS",
+      "transformations": [],
+      "used_rows": 1364,
+      "warnings": []
+    },
+    {
+      "adapter": "canonical",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.dividend_file",
+      "date_convention": "friday",
+      "excluded": [],
+      "extra": {
+        "build_provenance": {
+          "data_status": "canonical",
+          "file": "SPX_dividend_return_weekly_1970_2026.csv.provenance.json",
+          "raw_inputs": [
+            {
+              "name": "ie_data(1).xls",
+              "sha256": "044196dafe44c3030b2facbdea023975b3f6aa68b4e52f8f9bafc403e19589c1"
+            }
+          ],
+          "sha256": "a02d68878c58f2bacadab9bf710e8ade6aef1e59250a787bfc8d9aa121f13793",
+          "summary": {
+            "estimate_2026": "Q3 2026 estimate = 21.13 index points; TTM Sep 2026 = TTM Jun 2026 (81.7032) - Q3 2025 actual (19.81) + Q3 2026 estimate (21.13) = 83.0232; Jul/Aug linear interpolation",
+            "range": "1970-01-02..2026-09-18; 2960 weekly Friday rows; no gaps",
+            "raw_sha256": "ie_data(1).xls 044196da...589c1 (fields Date, P, D)",
+            "smoothing": "dividend_points = trailing_dps_points / Fridays in calendar year; dividend_return = dividend_points / spx_close_prev",
+            "status": "actual 1970-01-02..2025-12-26 (2922); estimate 2026-01-02..2026-09-18 (38)"
+          }
+        },
+        "status_blocks": [
+          [
+            "actual",
+            "1970-01-02",
+            "2025-12-26"
+          ],
+          [
+            "estimate",
+            "2026-01-02",
+            "2026-09-18"
+          ]
+        ],
+        "status_counts": [
+          [
+            "actual",
+            2922
+          ],
+          [
+            "estimate",
+            38
+          ]
+        ],
+        "status_values": [
+          "actual",
+          "estimate"
+        ]
+      },
+      "first_key": "1970-01-02",
+      "last_key": "2026-09-18",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/SPX_dividend_return_weekly_1970_2026.csv",
+      "raw_first_date": "1970-01-02",
+      "raw_last_date": "2026-09-18",
+      "raw_rows": 2960,
+      "resolved_via_alias": false,
+      "role": "dividend",
+      "segments": [],
+      "sha256": "a62191993c42a5692072323d34947d2095b0e5ca162ca63c23ed91ebba7e8cf5",
+      "source_label": "smoothed SPX dividend return",
+      "transformations": [],
+      "used_rows": 2960,
+      "warnings": []
+    },
+    {
+      "adapter": "week_end",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.stocks_price_file",
+      "date_convention": "week_end",
+      "excluded": [],
+      "extra": {
+        "build_provenance": {
+          "data_status": "canonical",
+          "file": "US_STOCK_PRICE_WEEKLY_1885_2026.csv.provenance.json",
+          "raw_inputs": [
+            {
+              "archive_member": "STKDATD.DAT",
+              "archive_member_sha256": "4b052585e1dfc146eb3c2fcdf71664ed85e264920b983b6d131971190f2bd451",
+              "name": "stkdatd.zip",
+              "sha256": "34841bb769160902e088b3cfe4ed34704cd1190db2811024f8f01fce03f71289"
+            },
+            {
+              "name": "SP_DLY_SPX, 1W(1).csv",
+              "sha256": "03377c10c943be6a7305b39989ca733d9ee5b6d979a37da1cc1557c85e80b66f"
+            }
+          ],
+          "sha256": "57966c445b8d2687a125394d37c054fbc0e91cd917d302456e93d28abd60c2d8",
+          "splice": {
+            "anchor_schwert_value": "410.4598610098",
+            "anchor_spx_raw_close": "17.66",
+            "first_spx_week": "1928-01-06",
+            "last_schwert_week": "1927-12-30",
+            "rebase_anchor_week": "1927-12-30",
+            "rebase_factor": "23.2423477355492638731596828992",
+            "rebase_factor_float": 23.242347735549266
+          },
+          "summary": {
+            "raw_sha256": "stkdatd.zip 34841bb7...71289; STKDATD.DAT 4b052585...2bd451; SP_DLY_SPX, 1W(1).csv 03377c10...80b66f",
+            "rebase": "anchor 1927-12-30: Schwert 410.4598610098 / SPX raw close 17.66 = 23.2423477355492638731596828992",
+            "schwert_method": "price-only index from Schwert capital gain return; last observation of the Monday-Sunday week -> Friday",
+            "segments": "Schwert 1920-01-02..1927-12-30 (418 rows); SPX 1928-01-06..2026-09-25 (5151 rows)",
+            "spx_method": "TradingView SPX 1W Close; bar timestamp -> Friday of the same calendar week"
+          }
+        }
+      },
+      "first_key": "1920-01-02",
+      "last_key": "2026-09-25",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/US_STOCK_PRICE_WEEKLY_1885_2026.csv",
+      "raw_first_date": "1920-01-02",
+      "raw_last_date": "2026-09-25",
+      "raw_rows": 5569,
+      "resolved_via_alias": false,
+      "role": "stocks_price",
+      "segments": [
+        {
+          "first_key": "1920-01-02",
+          "last_key": "1927-12-30",
+          "note": "from source column",
+          "rebase_factor": null,
+          "rows": 418,
+          "source": "Schwert",
+          "verified": true
+        },
+        {
+          "first_key": "1928-01-06",
+          "last_key": "2026-09-25",
+          "note": "from source column; rebased at 1927-12-30 (provenance sidecar)",
+          "rebase_factor": 23.242347735549266,
+          "rows": 5151,
+          "source": "SPX",
+          "verified": true
+        }
+      ],
+      "sha256": "af1da27aa7d8dc689cb5d2f57f4a9c37e70f95fab18514a5f3087b98078987bd",
+      "source_label": "US stock price index (signal)",
+      "transformations": [
+        "source_date column kept as observation metadata; information available at the Friday week_key (NORM-019)"
+      ],
+      "used_rows": 5569,
+      "warnings": []
+    },
+    {
+      "adapter": "fama_french_csv",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.stocks_return_file",
+      "date_convention": "yyyymmdd_same_calendar_week_friday",
+      "excluded": [],
+      "extra": {
+        "header_line": 5,
+        "nondata_lines": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          5232,
+          5233
+        ],
+        "records": 5226,
+        "zip_member": null
+      },
+      "first_key": "1926-07-02",
+      "last_key": "2026-08-28",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/F-F_Research_Data_Factors_weekly.csv",
+      "raw_first_date": "1926-07-02",
+      "raw_last_date": "2026-08-28",
+      "raw_rows": 5226,
+      "resolved_via_alias": false,
+      "role": "stocks_return",
+      "segments": [],
+      "sha256": "0f3a628d7c1c9099e29b981f75ae39386196d2e8205cc6c7edfc0487942abd6f",
+      "source_label": "Kenneth R. French data library, weekly factors",
+      "transformations": [
+        "week_key = d - weekday(d) + 4 (NORM-013)",
+        "R_stock=(Mkt-RF+RF)/100",
+        "R_rf=RF/100"
+      ],
+      "used_rows": 5226,
+      "warnings": []
+    }
+  ],
+  "spec_version": "3.1",
+  "timezone": "Europe/Warsaw"
+}

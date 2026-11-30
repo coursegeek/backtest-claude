@@ -1,0 +1,215 @@
+allocation:
+  single_asset: stocks
+  targets: null
+app:
+  name: backtest.py
+  spec_version: '3.1'
+calendar:
+  btc_availability: true
+  daily_to_weekly: last
+  ff_date_mapping: same_calendar_week_friday
+  signal_only: true
+  signal_only_completed_weeks_only: true
+  week_key: Friday
+config:
+  command: threshold-scan
+  file: null
+  precedence: CLI > config > defaults
+cpi:
+  label: US CPI-U / CPIAUCNS
+  mapping: previous_available
+  missing_policy: previous_available
+  optional_for_nominal: true
+data:
+  adapters: {}
+  btc_file: BTC_weekly_date_price_2011_2026.csv
+  btc_range: null
+  cpi_file: CPIAUCNS.csv
+  dir: /home/globi/proj/2026-backtest-v2/input/data
+  dividend_cash_file: null
+  dividend_file: SPX_dividend_return_weekly_1970_2026.csv
+  ff_zip_supported: true
+  gold_file: GOLD_LBMA_PM_weekly_backtest_ready.csv
+  ignore_fx: true
+  overrides: {}
+  profile: /home/globi/proj/2026-backtest-v2/work/config/cleanroom_data.yaml
+  stocks_price_file: US_STOCK_PRICE_WEEKLY_1885_2026.csv
+  stocks_return_file: F-F_Research_Data_Factors_weekly.csv
+  stocks_signal_components: null
+  stocks_signal_segments: null
+engine:
+  deterministic: true
+  frequency: weekly
+  no_lookahead: true
+metrics:
+  rolling_returns:
+  - 1
+  - 3
+  - 5
+  - 10
+  rolling_stats: true
+  sortino_mar_annual: 0.0
+missing:
+  price_policy: error
+  return_policy: error
+optimizer:
+  btc_weight:
+  - 0.0
+  - 0.01
+  - 0.02
+  - 0.03
+  - 0.04
+  - 0.05
+  - 0.06
+  - 0.07
+  - 0.08
+  - 0.09
+  - 0.1
+  - 0.11
+  - 0.12
+  - 0.13
+  - 0.14
+  - 0.15
+  - 0.16
+  - 0.17
+  - 0.18
+  - 0.19
+  - 0.2
+  - 0.21
+  - 0.22
+  - 0.23
+  - 0.24
+  - 0.25
+  gold_weight:
+  - 0.0
+  - 0.01
+  - 0.02
+  - 0.03
+  - 0.04
+  - 0.05
+  - 0.06
+  - 0.07
+  - 0.08
+  - 0.09
+  - 0.1
+  - 0.11
+  - 0.12
+  - 0.13
+  - 0.14
+  - 0.15
+  - 0.16
+  - 0.17
+  - 0.18
+  - 0.19
+  - 0.2
+  - 0.21
+  - 0.22
+  - 0.23
+  - 0.24
+  - 0.25
+  max_drawdown_limit: null
+  mode: in-sample
+  objective: after_tax_cagr
+  parameters:
+  - weights
+  rf_weight: 0.0
+  step_years: null
+  stocks_weight: remainder
+  test_years: 5
+  threshold_grid:
+  - 0.0
+  - 0.02
+  - 0.04
+  tie_break:
+  - objective
+  - lower_maxDD
+  - lower_turnover
+  - lexicographic_weights
+  train_years: 15
+  window_type: rolling
+performance:
+  cache: false
+  jobs: auto
+  progress: true
+portfolio:
+  currency: PLN
+  initial_capital_pln: 1000000.0
+  rebalance: signal-only
+  rebalance_band_pp: null
+  slippage_bps: 5.0
+  transaction_cost_bps: 10.0
+report:
+  console: true
+  output_dir: results/stocks_signals
+  run_name: stocks_ma30_conf1
+run:
+  as_of_date: '2026-11-30'
+  asset: stocks
+  end: '2026-07-31'
+  start: '1972-01-01'
+schema:
+  fx: none
+signal:
+  confirmation_reset: true
+  delay_weeks: 1
+  hysteresis: true
+  initial_state: reconstruct_history
+  ma_length: 50
+signals:
+  btc:
+    confirm_weeks: 1
+    threshold: 0.03
+  default:
+    confirm_weeks: 1
+    risk_off_action: sell_fraction_current
+    risk_off_target: rf_reserve_by_asset
+    sell_fraction: 0.5
+    threshold: 0.03
+  gold:
+    confirm_weeks: 4
+    threshold: 0.0
+  stocks:
+    confirm_weeks: 1
+    delay_weeks: 1
+    ma_length: 30
+    sell_fraction: 1.0
+    threshold: 0.0
+tax:
+  assumption_mode: true
+  dividend_approx_method: use_supplied_dividend_return
+  dividend_estimate_policy: allow_with_warning
+  dividend_reinvest: reinvest
+  dividend_tax_mode: smoothed_weekly
+  foundation:
+    admin_cost_proration: prorated
+    annual_admin_cost_pln: 40000.0
+    distribution_file: null
+    distribution_tax_base: distributed_amount
+    dividend_rate: 0.15
+    internal_trading_tax_rate: 0.0
+    rf_interest_rate: 0.0
+    setup_cost_pln: 40000.0
+    tax_event: terminal
+  foundation_15:
+    distribution_rate: 0.15
+  foundation_19:
+    distribution_rate: 0.19
+  individual:
+    capital_gains_rate: 0.19
+    cost_basis: FIFO
+    dividend_rate: 0.19
+    external_solidarity_base_pln: 0.0
+    loss_carryforward_years: 5
+    loss_offset_fraction: 1.0
+    rf_interest_rate: 0.19
+    solidarity_rate: 0.04
+    solidarity_threshold_pln: 1000000.0
+  none:
+    dividend_rate: 0.0
+  profile: individual_pl
+validation:
+  duplicates: error
+  ff_alignment_regression: true
+  missing_weeks: true
+  numeric: error
+  sort: true
