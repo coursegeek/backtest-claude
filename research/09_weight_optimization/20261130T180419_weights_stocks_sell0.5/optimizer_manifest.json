@@ -1,0 +1,182 @@
+{
+  "as_of_date": "2026-11-30",
+  "base_strategy_sha256": "e95050e3d5275bc7b0ebe121831d4facb5642299f432bfa5f4cfef3d66612d58",
+  "checks": {
+    "exactly_one_selected": true,
+    "one_row_per_combination": true,
+    "rejected_by_weight_not_evaluated": true,
+    "rows_in_grid_index_order": true,
+    "same_effective_first_week": true,
+    "same_effective_last_week": true,
+    "same_weeks": true,
+    "workers_used_the_prepared_input": true
+  },
+  "code_version": {
+    "git_commit": "5ae92ca093a3b0f151666205d84c8d00db506f30",
+    "working_tree_dirty": false
+  },
+  "command": "optimize",
+  "common_data_range": [
+    "2011-07-15",
+    "2026-07-31"
+  ],
+  "dropped_incomplete_weeks": 0,
+  "dropped_weeks": [],
+  "effective_first_week": "2013-01-04",
+  "effective_last_week": "2026-07-31",
+  "eligible_points": 18,
+  "evaluated_points": 18,
+  "first_week_rule": "run.start",
+  "jobs_effective": 18,
+  "jobs_requested": "auto",
+  "max_drawdown_limit": null,
+  "mode": "in-sample",
+  "objective": "after_tax_cagr",
+  "objective_direction": "maximize",
+  "objective_map": {
+    "after_tax_cagr": {
+      "direction": "maximize",
+      "metric": "after_tax_cagr"
+    },
+    "after_tax_terminal_wealth": {
+      "direction": "maximize",
+      "metric": "after_tax_terminal_wealth"
+    },
+    "cagr": {
+      "direction": "maximize",
+      "metric": "cagr"
+    },
+    "calmar": {
+      "direction": "maximize",
+      "metric": "calmar"
+    },
+    "min_drawdown": {
+      "direction": "minimize",
+      "metric": "max_drawdown"
+    },
+    "sharpe": {
+      "direction": "maximize",
+      "metric": "sharpe"
+    },
+    "sortino": {
+      "direction": "maximize",
+      "metric": "sortino"
+    },
+    "terminal_wealth": {
+      "direction": "maximize",
+      "metric": "final_wealth_pre_tax"
+    }
+  },
+  "objective_metric": "after_tax_cagr",
+  "outputs": {
+    "grid_results": "grid_results.csv (every combination in grid_index order; rejected combinations with empty metrics)",
+    "selected": "selected/ (standard run artifacts of the selected candidate, from its computed result)",
+    "shared": [
+      "config_resolved.yaml",
+      "selected_config_resolved.yaml",
+      "data_manifest.json",
+      "validation_report.csv",
+      "weekly_normalized.csv"
+    ],
+    "summary": "summary.csv (the selected candidate's SUMMARY_FIELDS row)"
+  },
+  "parallel_execution": true,
+  "prepared_input_sha256": "bdbc35bc3e692926279b86f08299ecf3f5401600c3d1bf93925a0c4b6bdc4b21",
+  "raw_grid_points": 18,
+  "rejected_points": 0,
+  "relevant_drawdown_metric": "after_tax_max_drawdown",
+  "requested_end": "2026-07-31",
+  "requested_start": "2013-01-01",
+  "required_assets_union": [
+    "stocks",
+    "gold",
+    "btc"
+  ],
+  "run_timestamp": "2026-11-30T18:04:19+01:00",
+  "selected_grid_index": 16,
+  "selected_objective_value": 0.337154554295817,
+  "selected_points": 1,
+  "selected_relevant_max_drawdown": 0.30034253642861153,
+  "selected_weights": {
+    "btc": 0.25,
+    "gold": 0.1,
+    "rf": 0.0,
+    "stocks": 0.65
+  },
+  "shared_input": true,
+  "shared_input_statement": "all evaluated candidates used one shared prepared data/calendar input (the union of the risky assets of every weight-valid candidate, loaded, validated and aligned once); only the strategic targets differ",
+  "sources": [
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/BTC_REAL_weekly_2010_2026.csv",
+      "role": "btc",
+      "sha256": "147ae79a6973d5b2d175c85cd6502f1e6647e7fa1629b49175842612316f2f26"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/CPIAUCNS.csv",
+      "role": "cpi",
+      "sha256": "f79e3a78837142293449cee4a1a9b1da7be677fb3e989ffb2ef48e8e7cf4cdd7"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/SPX_dividend_return_weekly_1970_2026.csv",
+      "role": "dividend",
+      "sha256": "a62191993c42a5692072323d34947d2095b0e5ca162ca63c23ed91ebba7e8cf5"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/GOLD_REAL_weekly_1970_2026.csv",
+      "role": "gold",
+      "sha256": "5105a0f58b24005cfb3c63e924e954309a374c48380ed6efa4702db25e15eacc"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/US_STOCK_PRICE_WEEKLY_1885_2026.csv",
+      "role": "stocks_price",
+      "sha256": "af1da27aa7d8dc689cb5d2f57f4a9c37e70f95fab18514a5f3087b98078987bd"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/F-F_Research_Data_Factors_weekly.csv",
+      "role": "stocks_return",
+      "sha256": "0f3a628d7c1c9099e29b981f75ae39386196d2e8205cc6c7edfc0487942abd6f"
+    }
+  ],
+  "spec_version": "3.1",
+  "status_counts": {
+    "objective_unavailable": 0,
+    "ok": 18,
+    "rejected_drawdown_limit": 0,
+    "rejected_weight_sum_gt_1": 0,
+    "rejected_weight_sum_lt_1": 0
+  },
+  "tax_profile": "individual_pl",
+  "tie_break": [
+    "objective",
+    "lower_maxDD",
+    "lower_turnover",
+    "lexicographic_weights"
+  ],
+  "tie_break_detail": "better objective, then lower relevant max drawdown, then lower turnover, then lexicographically smaller (btc, gold, rf, stocks); exact comparisons, no rounding or tolerance (Q-041)",
+  "timezone": "Europe/Warsaw",
+  "weeks": 709,
+  "weight_grid": {
+    "btc_weight": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25
+    ],
+    "gold_weight": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "nesting": [
+      "btc",
+      "gold"
+    ],
+    "rf_weight": 0.0,
+    "stocks_weight": "remainder"
+  },
+  "weight_rejected_points": 0,
+  "weight_valid_points": 18,
+  "weight_validation": "remainder: stocks = 1 - btc - gold - rf, rejected when < -1e-12; explicit stocks: |stocks + gold + btc + rf - 1| <= 1e-12, > 1 and < 1 rejected (ALLOC-001); decimal arithmetic (Q-041)"
+}
