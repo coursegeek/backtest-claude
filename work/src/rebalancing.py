@@ -158,6 +158,47 @@ def allocation_shares(effective_states: dict, params: dict) -> dict:
     return out
 
 
+def _funding_dust(plan, before, releases, costs, dust, roundoff):
+    """Keep sub-dust inflows when skipping them would underfund a payment or a buy."""
+    if not (any(-dust <= d < 0 for d in plan.deltas.values())
+            or any(0 < r <= dust for r in releases.values())):
+        return dust
+    cash = math.fsum([before.rf_base] +
+                     [costs.sale(-d)[2] for d in plan.deltas.values() if d < -dust] +
+                     [r for r in releases.values() if r > dust])
+    buys = math.fsum(d * (1.0 + costs.tc_rate + costs.slip_rate)
+                     for d in plan.deltas.values() if d > dust)
+    top_ups = math.fsum(-r for r in releases.values() if r < -dust)
+    if cash < plan.amounts_due or cash + roundoff < plan.amounts_due + buys + top_ups:
+        return 0.0
+    return dust
+
+
+def _fund_payment_roundoff(pf, week, due, roundoff, reason):
+    """A rounded target delta can raise slightly less than the liability. Actually fund it."""
+    gap = due - pf.ledger.rf_base
+    if not 0 < gap <= roundoff:
+        return
+    for a in RISKY_ASSETS:
+        reserve = pf.ledger.reserve(a)
+        if reserve > 0:
+            pf.transfer(week, reserve_name(a), RF_BASE, min(gap, reserve),
+                        f"{reason.value}_reserve_release")
+            gap = due - pf.ledger.rf_base
+            if gap <= 0:
+                return
+    net_per_unit = pf.costs.sale(1.0)[2]
+    if net_per_unit > 0:
+        # Prefer one sale. Canonical asset order breaks ties.
+        for a in sorted(RISKY_ASSETS, key=pf.ledger.asset, reverse=True):
+            gross = min(gap / net_per_unit, pf.ledger.asset(a))
+            if gross > 0:
+                pf.sell(week, a, gross, reason, RF_BASE, step=3)
+                gap = due - pf.ledger.rf_base
+                if gap <= 0:
+                    return
+
+
 def execute_rebalance(pf, ctx: WeekContext, due: AmountsDue, reason: TradeReason, mode: str,
                       source_week, nominal_week, max_dev=None, shares: Optional[dict] = None
                       ) -> RebalanceEvent:
@@ -170,27 +211,35 @@ def execute_rebalance(pf, ctx: WeekContext, due: AmountsDue, reason: TradeReason
         shares = asset_shares(before, ctx.effective_states, ctx.params)
     plan = plan_rebalance(before, ctx.targets, due.total, pf.costs, shares, week)
     dust = DUST_REL * max(1.0, plan.nav_after_signal)
+    # Target products, deltas and settlement of three asset legs round at portfolio scale.
+    # Eight binary64 spacings allow for the solve and these operations, well below dust.
+    roundoff = 8 * math.ulp(plan.nav_after_signal)
     n_trades = len(pf.trades)
     assets = canonical_assets(RISKY_ASSETS)
+    releases = {a: before.reserve(a) - plan.target_reserve[a] for a in assets}
+    funding_dust = _funding_dust(plan, before, releases, pf.costs, dust, roundoff)
     # 3b: sells and reserve releases
     for a in assets:
-        if plan.deltas[a] < -dust:
+        if plan.deltas[a] < -funding_dust:
             pf.sell(week, a, -plan.deltas[a], reason, RF_BASE, step=3)
     for a in assets:
-        release = pf.ledger.reserve(a) - plan.target_reserve[a]
-        if release > dust:
+        release = releases[a]
+        if release > funding_dust:
             pf.transfer(week, reserve_name(a), RF_BASE, release, f"{reason.value}_reserve_release")
     # 3c: amounts due from the proceeds
+    _fund_payment_roundoff(pf, week, due.total, roundoff, reason)
     DueCursor(pf, week, due).pay(RF_BASE, due.total, "strategic_rebalance")
     # 3d: buys and reserve top-ups
     for a in assets:
         if plan.deltas[a] > dust:
-            pf.buy(week, a, plan.deltas[a], reason, RF_BASE, step=3)
+            pf.buy(week, a, plan.deltas[a], reason, RF_BASE, step=3, cash_roundoff=roundoff)
     for a in assets:
         top_up = plan.target_reserve[a] - pf.ledger.reserve(a)
         if top_up > dust:
-            pf.transfer(week, RF_BASE, reserve_name(a), min(top_up, pf.ledger.rf_base),
-                        f"{reason.value}_reserve_top_up")
+            cash = pf.ledger.rf_base
+            if top_up > cash + roundoff:
+                raise ValueError(f"{RF_BASE} holds {cash!r}, cannot fund reserve {top_up!r}")
+            pf.transfer(week, RF_BASE, reserve_name(a), min(top_up, cash), f"{reason.value}_reserve_top_up")
     trades = pf.trades[n_trades:]
     after = pf.ledger
     event = RebalanceEvent(

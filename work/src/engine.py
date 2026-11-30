@@ -281,13 +281,14 @@ class WorkingPortfolio:
         self.trades.append(trade)
         return trade
 
-    def buy(self, week, asset, traded_value, reason, cash_component, step=3) -> Optional[Trade]:
+    def buy(self, week, asset, traded_value, reason, cash_component, step=3, *,
+            cash_roundoff=None) -> Optional[Trade]:
         """Buy ``traded_value`` of ``asset``; spends traded_value*(1+c) of ``cash_component``."""
         if traded_value <= 0:
             return None
         spend = traded_value * (1.0 + self.costs.tc_rate + self.costs.slip_rate)
         return self._purchase(week, asset, spend, traded_value, reason, cash_component, None,
-                              step, None)
+                              step, None, cash_roundoff)
 
     def buy_with_cash(self, week, asset, cash, reason, cash_component, confirm_week=None,
                       step=1, nominal_week=None) -> Optional[Trade]:
@@ -299,11 +300,17 @@ class WorkingPortfolio:
                               step, nominal_week)
 
     def _purchase(self, week, asset, spend, gross, reason, cash_component, confirm_week, step,
-                  nominal_week):
+                  nominal_week, cash_roundoff=None):
         available = self._component(cash_component)
-        if spend > available * (1 + TOL) + TOL:
-            raise ValueError(f"{cash_component} holds {available!r}, cannot spend {spend!r}")
-        spend = min(spend, available)
+        if spend > available:
+            limit = (available * (1 + TOL) + TOL if cash_roundoff is None
+                     else available + cash_roundoff)
+            if spend > limit:
+                raise ValueError(f"{cash_component} holds {available!r}, cannot spend {spend!r}")
+            if available == 0:
+                return None
+            spend = available
+            gross, _, _ = self.costs.purchase_from_cash(spend)
         cost, slip = gross * self.costs.tc_rate, gross * self.costs.slip_rate
         before = self.ledger.asset(asset)
         cash_after = 0.0 if spend == available else available - spend   # never negative
@@ -352,6 +359,8 @@ class WorkingPortfolio:
             raise ValueError("transfers are allowed between RF components only")
         if amount <= 0:
             return None
+        if source == destination:
+            raise ValueError("RF transfer requires two different components")
         available = self._component(source)
         if amount > available * (1 + TOL) + TOL:
             raise ValueError(f"{source} holds {available!r}, cannot transfer {amount!r}")

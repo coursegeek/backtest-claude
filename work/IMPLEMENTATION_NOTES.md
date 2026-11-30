@@ -1131,3 +1131,104 @@ Warstwy: `models`, `errors`, `config`, `calendar`, `availability`, `data_loader`
     manifestu i klucze konfiguracji (`metrics.rolling_returns`, `metrics.rolling_stats`,
     `report.console` w `config_resolved.yaml`).
 
+## Precyzja rozliczenia rebalancingu (REB-008/011, TAX-007, WF-013)
+
+Na bazie V2 `740b0a42a649a3ab9d090bdf344f645ff6d36284` scan 60/20/20,
+2013-01-01..2026-07-31, sell_fraction=0, tax.profile=none zatrzymywał się w pierwszym
+wariancie (1 pp), przy wykonaniu sygnału pasma z 2017-03-31 w dniu 2017-04-07.
+NAV po sygnałach wynosił 4523887.980222204 PLN. Wszystkie komponenty RF, koszty i należności
+były zerowe. Stany efektywne i potwierdzone były zgodne.
+
+| Aktywo | Stan | Przed | Cel | Delta planu (PLN) |
+|---|---|---:|---:|---:|
+| stocks | RISK_ON | 2654466.533496379 | 2714332.7881333223 | +59866.25463694334 |
+| gold | RISK_OFF | 904557.3064435836 | 904777.5960444408 | +220.28960085718427 |
+| btc | RISK_ON | 964864.1402822409 | 904777.5960444408 | −60086.544237800175 |
+
+Po sprzedaży BTC i zakupie akcji pozostało 220.28960085683502 PLN. Różnica względem
+zakupu złota wyniosła 3.4924596548080444e-10 PLN. Stara kontrola
+`available * (1 + 1e-12) + 1e-12` dopuszczała w tej operacji 2.212914296251256e-10 PLN.
+Przy zerowych kosztach solver zwraca NAV bez iteracji. Zaokrąglenia celów poszczególnych
+aktywów ujawniają się przy odejmowaniu wartości portfelowych i rozliczaniu salda gotówki.
+Rozmiar jednego kroku reprezentacji NAV (ULP) wynosi tu 9.313225746154785e-10 PLN.
+Każda delta znacznie przekraczała próg dust 4.523887980222204e-6 PLN.
+Osobny przypadek syntetyczny przy NAV 199564483.5510463 odtwarza niedobór przy zakupie
+BTC (220.28960086405277 planowane, 220.2896008491516 dostępne).
+
+**Reguła wykonania.** Rebalancing przekazuje do zakupu budżet błędu równy
+`8 * math.ulp(nav_after_signal)`. Skala odpowiada operandom planu. Kilka ULP pokrywa
+zaokrąglenia rozwiązania, trzech wartości docelowych i kolejnych przepływów gotówki.
+Dla zgłoszonego tygodnia to 7.450580596923828e-9 PLN. To lokalna granica rozliczeniowa
+dla obecnego planu z trzema aktywami. Próg pomijania operacji nadal wynosi
+`1e-12 * max(1, NAV)`. Test dla NAV 1 mld odrzuca nadmiar około 0.0001 PLN, mimo że
+jest on mniejszy od progu dust. Większy od dopuszczalnego brak finansowania zakupu
+lub uzupełnienia rezerwy powoduje wyjątek.
+
+Korekta w miejscu rozliczenia pozwala zachować plan i użyć faktycznego salda po
+sprzedażach, przelewach i płatnościach. Gdy zakup mieści się w saldzie, silnik zachowuje
+oryginalny traded_value. Przy dopuszczalnym przekroczeniu wydaje dostępne środki i oblicza
+traded_value jako spend / (1 + tc_rate + slip_rate). Od tej kwoty nalicza obie opłaty,
+dzieli ją przez cenę jednostki i przypisuje faktyczny wydatek jako koszt lotu. Te same
+wartości trafiają do Trade i księgi. Przy zerowym saldzie nie powstaje lot ani Trade.
+Zwykłe buy i buy_with_cash zachowują lokalną kontrolę salda. Obie korzystają z poprawionego
+rozliczenia w _purchase. Granica walk-forward korzysta z tego samego execute_rebalance.
+
+**Dodatkowe reprodukcje w audycie.**
+
+- Bazowy _purchase potrafił obciąć wydatek do 100 PLN, jednocześnie zapisując zakup i opłaty
+  o łącznej wartości 100.00000000005001 PLN. Test sprawdza oba wejścia do zakupu, jednostki
+  przy cenie różnej od 1, lot, koszt, zapis księgi i odrzucenie niedofinansowanego zakupu.
+- Przy NAV 100 mln pominięcie sprzedaży około 0.00005 PLN pozostawiało 999.9999499991536 PLN
+  na zakup za 1000 PLN. Analogiczny przypadek dotyczy zwolnienia rezerwy. Gdy pominięcie
+  drobnych wpływów pozbawiłoby finansowania należność, zakup lub uzupełnienie rezerwy,
+  krok 3 wykonuje zaplanowane wpływy, także poniżej dust.
+- Należność 0.00006 PLN przy NAV 100 mln wymaga sprzedaży poniżej dust. Należność
+  1.000000003 PLN w tym samym portfelu daje po odjęciu od celu sprzedaż za dokładnie
+  1 PLN. Lukę do 8 ULP silnik finansuje przelewem z rezerwy lub rzeczywistą sprzedażą
+  z uwzględnieniem kosztów. Płatność następuje przed zakupami.
+- Dotychczasowy limit przelewu do rezerwy mógł ukryć niedofinansowanie planu. Osobny test
+  odrzuca taki plan, którego suma wag mieści się w tolerancji parsera, ale brakuje 0.50 PLN.
+  Bezpośrednie zlecenie przelewu RF do tego samego komponentu podnosiło NAV ze 100 do 110
+  przy kwocie 10. Prymityw teraz je odrzuca. Normalne ścieżki używają różnych komponentów.
+- Sell liczy wpływ, jednostki i realizację po ograniczeniu ilości do stanu posiadania.
+  Pay i transfer pomiędzy różnymi komponentami księgują kwotę pobraną z salda. Sell_to_pay
+  płaci z sald i wpływów ze sprzedaży. Rozliczenie końcowe sprzedaje posiadane jednostki,
+  konsoliduje RF i korzysta z tych samych prymitywów. Przebiegi podatkowe objęły
+  dzienniki operacji i rozliczenie końcowe.
+
+**Weryfikacja.** Testy w `tests/unit/test_rebalance_precision.py` używają osobnych
+migawek syntetycznej i rzeczywistej, granicy walk-forward, kosztów 10+5 bps i dodatniej
+należności. `tests/integration/test_passive_rebalance.py` porównuje 709 tygodni z niezależną
+rekurencją pasywną na rzeczywistych stopach zwrotu, włącznie z tygodniami przekroczenia
+pasma i ekspozycją. Dla 10 tys., 1 mln, 100 mln i 1 mld PLN przy 1 pp wszystkie 378
+triggerów i tygodni wykonania jest identycznych. Względem 1 mln największe różnice to
+2.45e-15 względnie dla znormalizowanego NAV i 3.34e-16 bezwzględnie dla wag.
+Wszystkie osiem pasm użytkownika ma wyłącznie transakcje band_rebalance.
+Kolumny signal_exit_count i signal_reentry_count scanu zliczają zmiany stanu sygnału.
+
+**Porównanie z bazą V2.** Dla okresu 2018-01-01..2026-07-31 i as_of_date=2026-11-30
+porównano po dziesięć par komend na domyślnych danych i z ustawieniami
+`config/staged_proxy_data.yaml`. Obie wersje czytały te same pliki i rozwiązały tę samą
+konfigurację. Poza czasem i wersją kodu w manifestach wynikowo identyczne były cztery
+zwykłe runy (none, individual_pl, family_foundation_15/19), delay-scan (1,2), threshold-scan
+(1,3%), optimize in-sample (BTC 10/20%, złoto 20%) i walk-forward (delay 1/2, okna
+2 lata treningu + 2 lata testu). Porównanie obejmowało pliki rolling_metrics oraz tabele
+konsoli. We wszystkich 20 parach tekst tabel konsoli był identyczny.
+
+W rebalance-scan (1/5 pp) i tax-compare (1 pp, cztery profile, 60/20/20) poprawione kwoty
+zakupów zmieniają najmłodsze bity wycen, lotów i podstawy podatkowej. Tygodnie
+rebalancingów oraz daty, aktywa, strony i powody transakcji w porównaniu podatkowym są
+identyczne. Największa różnica końcowego majątku w tax-compare wyniosła 1.63e-8 PLN.
+W individual_pl śladowe dodatnie salda RF generują rzeczywiste zapisy podatku od odsetek
+(846 → 886 wierszy tax_events ogółem na danych domyślnych, 866 → 850 na staged).
+Wiersze podatkowe występujące tylko po jednej stronie dotyczą rf_base, do 7.30e-14 PLN.
+Analogicznie zmienia się podział płatności na źródła w sell_to_pay (części z rf_base do
+2.34e-10 PLN). Porównanie totals uwzględnia wszystkie te zapisy.
+
+W kwartalnym wzorcu staged z 10+5 bps i as_of_date=2026-09-29 pierwszy obcięty zakup
+dla none występuje 2018-04-06. BTC miało kosztować 81893.53848314974 PLN przy saldzie
+81893.53848314966 PLN. Poprawny traded_value wynosi 81770.88215990982 zamiast
+81770.88215990989 PLN. Dla individual_pl pierwszy obcięty zakup to złoto 2019-07-05
+(32682.68555186905 PLN przy saldzie 32682.685551868984).
+Po weryfikacji tych transakcji zaktualizowano wyłącznie zmienione liczby w
+`test_existing_profiles_unchanged_by_base_split`. Test nadal wymaga dokładnej równości.

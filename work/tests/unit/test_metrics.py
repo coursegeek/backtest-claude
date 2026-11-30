@@ -205,24 +205,24 @@ def test_foundation_shadow_final_cost():
 
 def test_existing_profiles_unchanged_by_base_split():
     """Q-033 refactor regression: none and individual_pl keep growth base = path start = initial
-    capital and the values produced before the refactor (quarterly, 10+5 bps,
-    2018-01-01..2026-07-31). Mechanics regression with values frozen on the staged data: the
+    capital and deterministic reference values (quarterly, 10+5 bps,
+    2018-01-01..2026-07-31). Purchases use actual cash including fees (see IMPLEMENTATION_NOTES). The
     superseded staged stock-signal and dividend proxies are pinned explicitly
     (work/config/staged_proxy_data.yaml), independent of the canonical defaults."""
     base = {"allocation": {"targets": "stocks=0.6,gold=0.2,btc=0.2"},
             "run": {"start": "2018-01-01", "end": "2026-07-31", "as_of_date": "2026-09-29"},
             "portfolio": {"rebalance": "quarterly", "transaction_cost_bps": 10.0, "slippage_bps": 5.0}}
     expected = {
-        "none": dict(final_wealth_pre_tax=4458360.052609325, after_tax_terminal_wealth=4458360.052609325,
+        "none": dict(final_wealth_pre_tax=4458360.052609324, after_tax_terminal_wealth=4458360.052609324,
                      cagr=0.19016696735861927, after_tax_cagr=0.19016696735861927,
-                     max_drawdown=0.2633136071330905, sharpe=0.9449084409359356,
-                     real_cagr=0.14884044056549595, turnover=7.049316332467002),
-        "individual_pl": dict(final_wealth_pre_tax=4384715.759339228,
-                              after_tax_terminal_wealth=3531129.440069668, cagr=0.1901707002318782,
-                              after_tax_cagr=0.16020425957356865, max_drawdown=0.2633136071330905,
-                              after_tax_max_drawdown=0.3142832146394996, sharpe=0.9422979969067643,
-                              after_tax_sharpe=0.8518537321342441, real_cagr=0.14837211644399595,
-                              turnover=6.938712158429536)}
+                     max_drawdown=0.2633136071330904, sharpe=0.9449084409359353,
+                     real_cagr=0.14884044056549595, turnover=7.049316332467),
+        "individual_pl": dict(final_wealth_pre_tax=4384715.759339227,
+                              after_tax_terminal_wealth=3531129.4400696666, cagr=0.1901707002318782,
+                              after_tax_cagr=0.16020425957356865, max_drawdown=0.2633136071330904,
+                              after_tax_max_drawdown=0.3142832146394996, sharpe=0.9422979969067635,
+                              after_tax_sharpe=0.8518537321342443, real_cagr=0.14837211644399595,
+                              turnover=6.938712158429534)}
     for profile, values in expected.items():
         layer = {k: dict(v) for k, v in base.items()}
         layer["tax"] = {"profile": profile}
