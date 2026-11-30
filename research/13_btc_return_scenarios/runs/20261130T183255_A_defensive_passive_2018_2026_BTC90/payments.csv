@@ -1,0 +1,3 @@
+week_key,event_type,amount,pipeline_step,funding_source,context,phase
+2026-07-31,capital_gains_tax,347039.6855380932,,rf_base,terminal_settlement,terminal
+2026-07-31,solidarity_tax,33060.986429072254,,rf_base,terminal_settlement,terminal

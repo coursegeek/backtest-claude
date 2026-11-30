@@ -1,0 +1,465 @@
+{
+  "after_terminal": {
+    "annual_liabilities": {
+      "2018": {
+        "annual_realized": -79224.22054725609,
+        "buckets_used": [],
+        "capital_gains_tax": 0.0,
+        "determined_week": "2019-01-04",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 79224.22054725609,
+        "paid_capital_gains_tax": 0.0,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": null,
+        "settlement": "annual",
+        "solidarity_base": 0.0,
+        "solidarity_tax": 0.0,
+        "tax_year": 2018,
+        "taxable_gain": 0.0
+      },
+      "2019": {
+        "annual_realized": -9144.102442767151,
+        "buckets_used": [],
+        "capital_gains_tax": 0.0,
+        "determined_week": "2020-01-03",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 9144.102442767151,
+        "paid_capital_gains_tax": 0.0,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": null,
+        "settlement": "annual",
+        "solidarity_base": 0.0,
+        "solidarity_tax": 0.0,
+        "tax_year": 2019,
+        "taxable_gain": 0.0
+      },
+      "2020": {
+        "annual_realized": 127193.93013576198,
+        "buckets_used": [
+          [
+            2018,
+            79224.22054725609
+          ],
+          [
+            2019,
+            9144.102442767151
+          ]
+        ],
+        "capital_gains_tax": 7376.865357690362,
+        "determined_week": "2021-01-01",
+        "loss_offset": 88368.32299002324,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 7376.865357690362,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2021-01-01",
+        "settlement": "annual",
+        "solidarity_base": 38825.607145738744,
+        "solidarity_tax": 0.0,
+        "tax_year": 2020,
+        "taxable_gain": 38825.607145738744
+      },
+      "2021": {
+        "annual_realized": 258615.27479152704,
+        "buckets_used": [],
+        "capital_gains_tax": 49136.90221039014,
+        "determined_week": "2022-01-07",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 49136.90221039014,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2022-01-07",
+        "settlement": "annual",
+        "solidarity_base": 258615.27479152704,
+        "solidarity_tax": 0.0,
+        "tax_year": 2021,
+        "taxable_gain": 258615.27479152704
+      },
+      "2022": {
+        "annual_realized": 113917.92379622546,
+        "buckets_used": [],
+        "capital_gains_tax": 21644.405521282835,
+        "determined_week": "2023-01-06",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 21644.405521282835,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2023-01-06",
+        "settlement": "annual",
+        "solidarity_base": 113917.92379622546,
+        "solidarity_tax": 0.0,
+        "tax_year": 2022,
+        "taxable_gain": 113917.92379622546
+      },
+      "2023": {
+        "annual_realized": 88740.60675526838,
+        "buckets_used": [],
+        "capital_gains_tax": 16860.71528350099,
+        "determined_week": "2024-01-05",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 16860.71528350099,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2024-01-05",
+        "settlement": "annual",
+        "solidarity_base": 88740.60675526838,
+        "solidarity_tax": 0.0,
+        "tax_year": 2023,
+        "taxable_gain": 88740.60675526838
+      },
+      "2024": {
+        "annual_realized": 57245.87659370679,
+        "buckets_used": [],
+        "capital_gains_tax": 10876.71655280429,
+        "determined_week": "2025-01-03",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 10876.71655280429,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2025-01-03",
+        "settlement": "annual",
+        "solidarity_base": 57245.87659370679,
+        "solidarity_tax": 0.0,
+        "tax_year": 2024,
+        "taxable_gain": 57245.87659370679
+      },
+      "2025": {
+        "annual_realized": 188668.6543848059,
+        "buckets_used": [],
+        "capital_gains_tax": 35847.044333113125,
+        "determined_week": "2026-01-02",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 35847.044333113125,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2026-01-02",
+        "settlement": "annual",
+        "solidarity_base": 188668.6543848059,
+        "solidarity_tax": 0.0,
+        "tax_year": 2025,
+        "taxable_gain": 188668.6543848059
+      },
+      "2026": {
+        "annual_realized": 1310041.335664223,
+        "buckets_used": [],
+        "capital_gains_tax": 248907.85377620236,
+        "determined_week": "2026-07-31",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 248907.85377620236,
+        "paid_solidarity_tax": 12401.653426568919,
+        "paid_week": "2026-07-31",
+        "settlement": "terminal",
+        "solidarity_base": 1310041.335664223,
+        "solidarity_tax": 12401.653426568919,
+        "tax_year": 2026,
+        "taxable_gain": 1310041.335664223
+      }
+    },
+    "capital_gains_tax_paid": 390650.5030349841,
+    "dividend_tax_paid": 26859.054377127366,
+    "expired_losses": [],
+    "loss_buckets": [],
+    "open_year": null,
+    "realized_gain_by_year": {
+      "2018": -79224.22054725609,
+      "2019": -9144.102442767151,
+      "2020": 127193.93013576198,
+      "2021": 258615.27479152704,
+      "2022": 113917.92379622546,
+      "2023": 88740.60675526838,
+      "2024": 57245.87659370679,
+      "2025": 188668.6543848059,
+      "2026": 1310041.335664223
+    },
+    "realized_gain_by_year_asset": {
+      "2018": {
+        "btc": -77620.45575312132,
+        "stocks": -1603.7647941347677
+      },
+      "2019": {
+        "btc": -9144.102442767151
+      },
+      "2020": {
+        "btc": 79141.37885376402,
+        "gold": 18890.242760343986,
+        "stocks": 29162.308521653977
+      },
+      "2021": {
+        "btc": 256731.33201094784,
+        "gold": 442.51289051269134,
+        "stocks": 1441.429890066504
+      },
+      "2022": {
+        "stocks": 113917.92379622546
+      },
+      "2023": {
+        "stocks": 88740.60675526838
+      },
+      "2024": {
+        "btc": 51265.373574369085,
+        "gold": 1309.9522534937937,
+        "stocks": 4670.550765843907
+      },
+      "2025": {
+        "btc": 13813.850511300874,
+        "gold": 1137.3288639213793,
+        "stocks": 173717.47500958364
+      },
+      "2026": {
+        "gold": 550247.7944793978,
+        "stocks": 759793.5411848251
+      }
+    },
+    "rf_tax_paid": 5454.722984869027,
+    "solidarity_tax_paid": 12401.653426568919,
+    "tax_events": 695,
+    "total_tax_paid": 435365.9338235494
+  },
+  "before_terminal": {
+    "annual_liabilities": {
+      "2018": {
+        "annual_realized": -79224.22054725609,
+        "buckets_used": [],
+        "capital_gains_tax": 0.0,
+        "determined_week": "2019-01-04",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 79224.22054725609,
+        "paid_capital_gains_tax": 0.0,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": null,
+        "settlement": "annual",
+        "solidarity_base": 0.0,
+        "solidarity_tax": 0.0,
+        "tax_year": 2018,
+        "taxable_gain": 0.0
+      },
+      "2019": {
+        "annual_realized": -9144.102442767151,
+        "buckets_used": [],
+        "capital_gains_tax": 0.0,
+        "determined_week": "2020-01-03",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 9144.102442767151,
+        "paid_capital_gains_tax": 0.0,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": null,
+        "settlement": "annual",
+        "solidarity_base": 0.0,
+        "solidarity_tax": 0.0,
+        "tax_year": 2019,
+        "taxable_gain": 0.0
+      },
+      "2020": {
+        "annual_realized": 127193.93013576198,
+        "buckets_used": [
+          [
+            2018,
+            79224.22054725609
+          ],
+          [
+            2019,
+            9144.102442767151
+          ]
+        ],
+        "capital_gains_tax": 7376.865357690362,
+        "determined_week": "2021-01-01",
+        "loss_offset": 88368.32299002324,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 7376.865357690362,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2021-01-01",
+        "settlement": "annual",
+        "solidarity_base": 38825.607145738744,
+        "solidarity_tax": 0.0,
+        "tax_year": 2020,
+        "taxable_gain": 38825.607145738744
+      },
+      "2021": {
+        "annual_realized": 258615.27479152704,
+        "buckets_used": [],
+        "capital_gains_tax": 49136.90221039014,
+        "determined_week": "2022-01-07",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 49136.90221039014,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2022-01-07",
+        "settlement": "annual",
+        "solidarity_base": 258615.27479152704,
+        "solidarity_tax": 0.0,
+        "tax_year": 2021,
+        "taxable_gain": 258615.27479152704
+      },
+      "2022": {
+        "annual_realized": 113917.92379622546,
+        "buckets_used": [],
+        "capital_gains_tax": 21644.405521282835,
+        "determined_week": "2023-01-06",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 21644.405521282835,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2023-01-06",
+        "settlement": "annual",
+        "solidarity_base": 113917.92379622546,
+        "solidarity_tax": 0.0,
+        "tax_year": 2022,
+        "taxable_gain": 113917.92379622546
+      },
+      "2023": {
+        "annual_realized": 88740.60675526838,
+        "buckets_used": [],
+        "capital_gains_tax": 16860.71528350099,
+        "determined_week": "2024-01-05",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 16860.71528350099,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2024-01-05",
+        "settlement": "annual",
+        "solidarity_base": 88740.60675526838,
+        "solidarity_tax": 0.0,
+        "tax_year": 2023,
+        "taxable_gain": 88740.60675526838
+      },
+      "2024": {
+        "annual_realized": 57245.87659370679,
+        "buckets_used": [],
+        "capital_gains_tax": 10876.71655280429,
+        "determined_week": "2025-01-03",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 10876.71655280429,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2025-01-03",
+        "settlement": "annual",
+        "solidarity_base": 57245.87659370679,
+        "solidarity_tax": 0.0,
+        "tax_year": 2024,
+        "taxable_gain": 57245.87659370679
+      },
+      "2025": {
+        "annual_realized": 188668.6543848059,
+        "buckets_used": [],
+        "capital_gains_tax": 35847.044333113125,
+        "determined_week": "2026-01-02",
+        "loss_offset": 0.0,
+        "new_loss_bucket": 0.0,
+        "paid_capital_gains_tax": 35847.044333113125,
+        "paid_solidarity_tax": 0.0,
+        "paid_week": "2026-01-02",
+        "settlement": "annual",
+        "solidarity_base": 188668.6543848059,
+        "solidarity_tax": 0.0,
+        "tax_year": 2025,
+        "taxable_gain": 188668.6543848059
+      }
+    },
+    "capital_gains_tax_paid": 141742.64925878175,
+    "dividend_tax_paid": 26859.054377127366,
+    "expired_losses": [],
+    "loss_buckets": [],
+    "open_year": 2026,
+    "realized_gain_by_year": {
+      "2018": -79224.22054725609,
+      "2019": -9144.102442767151,
+      "2020": 127193.93013576198,
+      "2021": 258615.27479152704,
+      "2022": 113917.92379622546,
+      "2023": 88740.60675526838,
+      "2024": 57245.87659370679,
+      "2025": 188668.6543848059,
+      "2026": 430593.8537272882
+    },
+    "realized_gain_by_year_asset": {
+      "2018": {
+        "btc": -77620.45575312132,
+        "stocks": -1603.7647941347677
+      },
+      "2019": {
+        "btc": -9144.102442767151
+      },
+      "2020": {
+        "btc": 79141.37885376402,
+        "gold": 18890.242760343986,
+        "stocks": 29162.308521653977
+      },
+      "2021": {
+        "btc": 256731.33201094784,
+        "gold": 442.51289051269134,
+        "stocks": 1441.429890066504
+      },
+      "2022": {
+        "stocks": 113917.92379622546
+      },
+      "2023": {
+        "stocks": 88740.60675526838
+      },
+      "2024": {
+        "btc": 51265.373574369085,
+        "gold": 1309.9522534937937,
+        "stocks": 4670.550765843907
+      },
+      "2025": {
+        "btc": 13813.850511300874,
+        "gold": 1137.3288639213793,
+        "stocks": 173717.47500958364
+      },
+      "2026": {
+        "gold": 257125.666037825,
+        "stocks": 173468.1876894632
+      }
+    },
+    "rf_tax_paid": 5454.722984869027,
+    "solidarity_tax_paid": 0.0,
+    "tax_events": 693,
+    "total_tax_paid": 174056.42662077813
+  },
+  "dividend_mode": "smoothed_weekly",
+  "note": "before_terminal = state at the end of the weekly path (final year still open); after_terminal = after terminal liquidation and final-year settlement",
+  "parameters": {
+    "capital_assets": [
+      "stocks",
+      "gold",
+      "btc"
+    ],
+    "capital_gains_rate": 0.19,
+    "dividend_rate": 0.19,
+    "external_solidarity_base_pln": 0.0,
+    "loss_carryforward_years": 5,
+    "loss_offset_fraction": 1.0,
+    "profile": "individual_pl",
+    "rf_interest_rate": 0.19,
+    "solidarity_rate": 0.04,
+    "solidarity_threshold_pln": 1000000.0
+  },
+  "tax_profile": "individual_pl",
+  "terminal": {
+    "after_tax_terminal_wealth": 2790761.8577395026,
+    "final_cash_ledger": {
+      "btc": 0.0,
+      "gold": 0.0,
+      "rf_base": 2790761.8577395026,
+      "rf_reserve_btc": 0.0,
+      "rf_reserve_gold": 0.0,
+      "rf_reserve_stocks": 0.0,
+      "stocks": 0.0
+    },
+    "final_tax_year": 2026,
+    "final_year_realized_gain": 1310041.335664223,
+    "last_week": "2026-07-31",
+    "liquidation_trades": 2,
+    "loss_offset": 0.0,
+    "nav_after_liquidation": 3052071.364942274,
+    "pre_terminal_nav": 3055962.1060731127,
+    "taxable_gain": 1310041.335664223,
+    "terminal_capital_gains_tax": 248907.85377620236,
+    "terminal_foundation_tax": null,
+    "terminal_liquidation_costs": 3890.7411308388696,
+    "terminal_realized_gain": 879447.4819369349,
+    "terminal_slippage": 1296.913710279623,
+    "terminal_solidarity_tax": 12401.653426568919,
+    "terminal_tax_total": 261309.5072027713,
+    "terminal_transaction_costs": 2593.827420559246
+  }
+}

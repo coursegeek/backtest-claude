@@ -1,0 +1,113 @@
+{
+  "after_tax_terminal_wealth": 2318266.489588004,
+  "final_cash_ledger": {
+    "btc": 0.0,
+    "gold": 0.0,
+    "rf_base": 2318266.489588004,
+    "rf_reserve_btc": 0.0,
+    "rf_reserve_gold": 0.0,
+    "rf_reserve_stocks": 0.0,
+    "stocks": 0.0
+  },
+  "final_tax_year": 2026,
+  "final_year_liability": {
+    "annual_realized": 474626.2166902832,
+    "buckets_used": [],
+    "capital_gains_tax": 90178.9811711538,
+    "determined_week": "2026-07-31",
+    "loss_offset": 0.0,
+    "new_loss_bucket": 0.0,
+    "paid_capital_gains_tax": 90178.9811711538,
+    "paid_solidarity_tax": 0.0,
+    "paid_week": "2026-07-31",
+    "settlement": "terminal",
+    "solidarity_base": 474626.2166902832,
+    "solidarity_tax": 0.0,
+    "tax_year": 2026,
+    "taxable_gain": 474626.2166902832
+  },
+  "final_year_realized_gain": 474626.2166902832,
+  "last_week": "2026-07-31",
+  "liquidation": [
+    {
+      "asset": "stocks",
+      "asset_value_after": "0.0",
+      "asset_value_before": "1585665.5470616529",
+      "cash_component": "rf_base",
+      "confirm_week": "",
+      "cost_basis": "1447041.2357865495",
+      "gross_traded_value": "1585665.5470616529",
+      "net_cash_flow": "1583287.0487410605",
+      "nominal_execution_week": "",
+      "phase": "terminal",
+      "pipeline_step": "",
+      "realized_gain": "136245.81295451103",
+      "reason": "terminal_liquidation",
+      "reserve_after": "1583287.0487410605",
+      "reserve_before": "0.0",
+      "side": "sell",
+      "slippage": "792.8327735308264",
+      "transaction_cost": "1585.665547061653",
+      "units": "582775.5423280799",
+      "week_key": "2026-07-31"
+    },
+    {
+      "asset": "gold",
+      "asset_value_after": "0.0",
+      "asset_value_before": "356222.49092629197",
+      "cash_component": "rf_base",
+      "confirm_week": "",
+      "cost_basis": "129982.36056616344",
+      "gross_traded_value": "356222.49092629197",
+      "net_cash_flow": "355688.15718990256",
+      "nominal_execution_week": "",
+      "phase": "terminal",
+      "pipeline_step": "",
+      "realized_gain": "225705.79662373912",
+      "reason": "terminal_liquidation",
+      "reserve_after": "1938975.2059309632",
+      "reserve_before": "1583287.0487410605",
+      "side": "sell",
+      "slippage": "178.111245463146",
+      "transaction_cost": "356.222490926292",
+      "units": "114765.62578589909",
+      "week_key": "2026-07-31"
+    }
+  ],
+  "liquidation_trades": 2,
+  "loss_offset": 0.0,
+  "nav_after_liquidation": 2408445.470759158,
+  "note": "terminal settlement is not a backtest week: weekly_portfolio.csv ends with pre_terminal_nav; terminal costs and taxes are not in the weekly NAV path",
+  "pre_terminal_nav": 2411358.30281614,
+  "reserve_consolidation": [
+    {
+      "amount": "469470.2648281951",
+      "destination": "rf_base",
+      "phase": "terminal",
+      "pipeline_step": "",
+      "reason": "terminal_consolidation",
+      "source": "rf_reserve_btc",
+      "week_key": "2026-07-31"
+    }
+  ],
+  "taxable_gain": 474626.2166902832,
+  "terminal_capital_gains_tax": 90178.9811711538,
+  "terminal_foundation_tax": null,
+  "terminal_liquidation_costs": 2912.832056981917,
+  "terminal_payments": [
+    {
+      "amount": "90178.9811711538",
+      "context": "terminal_settlement",
+      "event_type": "capital_gains_tax",
+      "funding_source": "rf_base",
+      "phase": "terminal",
+      "pipeline_step": "",
+      "week_key": "2026-07-31"
+    }
+  ],
+  "terminal_realized_gain": 361951.60957825015,
+  "terminal_slippage": 970.9440189939725,
+  "terminal_solidarity_tax": 0.0,
+  "terminal_tax_total": 90178.9811711538,
+  "terminal_transaction_costs": 1941.888037987945
+}
