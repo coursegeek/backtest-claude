@@ -1,0 +1,859 @@
+{
+  "as_of_date": "2026-11-30",
+  "code_version": {
+    "git_commit": "b5520200dc76cbd829baac565797ce6581a3b882",
+    "working_tree_dirty": false
+  },
+  "command": "rebalance-scan",
+  "data_overrides": {},
+  "dividend_mode": "smoothed_weekly",
+  "dropped_incomplete_weeks": 0,
+  "prepared_input_sha256": "bdbc35bc3e692926279b86f08299ecf3f5401600c3d1bf93925a0c4b6bdc4b21",
+  "run_timestamp": "2026-11-30T17:05:37+01:00",
+  "shared_input": true,
+  "shared_input_statement": "all grid points used one shared prepared data/calendar input: one PreparedRun (weeks, market data, signal series, dividends, CPI) loaded, validated and aligned once; only the scanned strategy parameter differs",
+  "sources": [
+    {
+      "adapter": "raw_monday_week_start",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.btc_file",
+      "date_convention": "raw_monday_week_start",
+      "excluded": [
+        [
+          "2010-07-12",
+          "outside canonical range"
+        ],
+        [
+          "2010-07-19",
+          "outside canonical range"
+        ],
+        [
+          "2010-07-26",
+          "outside canonical range"
+        ],
+        [
+          "2010-08-02",
+          "outside canonical range"
+        ],
+        [
+          "2010-08-09",
+          "outside canonical range"
+        ],
+        [
+          "2010-08-16",
+          "outside canonical range"
+        ],
+        [
+          "2010-08-23",
+          "outside canonical range"
+        ],
+        [
+          "2010-08-30",
+          "outside canonical range"
+        ],
+        [
+          "2010-09-06",
+          "outside canonical range"
+        ],
+        [
+          "2010-09-13",
+          "outside canonical range"
+        ],
+        [
+          "2010-09-20",
+          "outside canonical range"
+        ],
+        [
+          "2010-09-27",
+          "outside canonical range"
+        ],
+        [
+          "2010-10-04",
+          "outside canonical range"
+        ],
+        [
+          "2010-10-11",
+          "outside canonical range"
+        ],
+        [
+          "2010-10-18",
+          "outside canonical range"
+        ],
+        [
+          "2010-10-25",
+          "outside canonical range"
+        ],
+        [
+          "2010-11-01",
+          "outside canonical range"
+        ],
+        [
+          "2010-11-08",
+          "outside canonical range"
+        ],
+        [
+          "2010-11-15",
+          "outside canonical range"
+        ],
+        [
+          "2010-11-22",
+          "outside canonical range"
+        ],
+        [
+          "2010-11-29",
+          "outside canonical range"
+        ],
+        [
+          "2010-12-06",
+          "outside canonical range"
+        ],
+        [
+          "2010-12-13",
+          "outside canonical range"
+        ],
+        [
+          "2010-12-20",
+          "outside canonical range"
+        ],
+        [
+          "2010-12-27",
+          "outside canonical range"
+        ],
+        [
+          "2011-01-03",
+          "outside canonical range"
+        ],
+        [
+          "2011-01-10",
+          "outside canonical range"
+        ],
+        [
+          "2011-01-17",
+          "outside canonical range"
+        ],
+        [
+          "2011-01-24",
+          "outside canonical range"
+        ],
+        [
+          "2011-01-31",
+          "outside canonical range"
+        ],
+        [
+          "2011-02-07",
+          "outside canonical range"
+        ],
+        [
+          "2011-02-14",
+          "outside canonical range"
+        ],
+        [
+          "2011-02-21",
+          "outside canonical range"
+        ],
+        [
+          "2011-02-28",
+          "outside canonical range"
+        ],
+        [
+          "2011-03-07",
+          "outside canonical range"
+        ],
+        [
+          "2011-03-14",
+          "outside canonical range"
+        ],
+        [
+          "2011-03-21",
+          "outside canonical range"
+        ],
+        [
+          "2011-03-28",
+          "outside canonical range"
+        ],
+        [
+          "2011-04-04",
+          "outside canonical range"
+        ],
+        [
+          "2011-04-11",
+          "outside canonical range"
+        ],
+        [
+          "2011-04-18",
+          "outside canonical range"
+        ],
+        [
+          "2011-04-25",
+          "outside canonical range"
+        ],
+        [
+          "2011-05-02",
+          "outside canonical range"
+        ],
+        [
+          "2011-05-09",
+          "outside canonical range"
+        ],
+        [
+          "2011-05-16",
+          "outside canonical range"
+        ],
+        [
+          "2011-05-23",
+          "outside canonical range"
+        ],
+        [
+          "2011-05-30",
+          "outside canonical range"
+        ],
+        [
+          "2011-06-06",
+          "outside canonical range"
+        ],
+        [
+          "2011-06-13",
+          "outside canonical range"
+        ],
+        [
+          "2011-06-27",
+          "outside canonical range"
+        ],
+        [
+          "2026-09-21",
+          "outside canonical range"
+        ]
+      ],
+      "extra": {
+        "canonical_range": [
+          "2011-07-08",
+          "2026-09-18"
+        ]
+      },
+      "first_key": "2011-07-08",
+      "last_key": "2026-09-18",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/BTC_REAL_weekly_2010_2026.csv",
+      "raw_first_date": "2010-07-12",
+      "raw_last_date": "2026-09-21",
+      "raw_rows": 845,
+      "resolved_via_alias": true,
+      "role": "btc",
+      "segments": [],
+      "sha256": "147ae79a6973d5b2d175c85cd6502f1e6647e7fa1629b49175842612316f2f26",
+      "source_label": "TradingView INDEX:BTCUSD",
+      "transformations": [
+        "source_week_start = raw date (Monday); week_key = source_week_start + 4 days (Friday, same calendar week) (Q-005)",
+        "information_available_at = close_date (NORM-016)",
+        "canonical range 2011-07-08..2026-09-18; 51 raw rows excluded"
+      ],
+      "used_rows": 794,
+      "warnings": []
+    },
+    {
+      "adapter": "monthly",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.cpi_file",
+      "date_convention": "first_day_of_month",
+      "excluded": [],
+      "extra": {
+        "imputed_months": [
+          "2025-10"
+        ]
+      },
+      "first_key": null,
+      "last_key": null,
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/CPIAUCNS.csv",
+      "raw_first_date": "1913-01-01",
+      "raw_last_date": "2026-08-01",
+      "raw_rows": 1364,
+      "resolved_via_alias": false,
+      "role": "cpi",
+      "segments": [],
+      "sha256": "f79e3a78837142293449cee4a1a9b1da7be677fb3e989ffb2ef48e8e7cf4cdd7",
+      "source_label": "US CPI-U / CPIAUCNS",
+      "transformations": [],
+      "used_rows": 1364,
+      "warnings": []
+    },
+    {
+      "adapter": "canonical",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.dividend_file",
+      "date_convention": "friday",
+      "excluded": [],
+      "extra": {
+        "build_provenance": {
+          "data_status": "canonical",
+          "file": "SPX_dividend_return_weekly_1970_2026.csv.provenance.json",
+          "raw_inputs": [
+            {
+              "name": "ie_data(1).xls",
+              "sha256": "044196dafe44c3030b2facbdea023975b3f6aa68b4e52f8f9bafc403e19589c1"
+            }
+          ],
+          "sha256": "a02d68878c58f2bacadab9bf710e8ade6aef1e59250a787bfc8d9aa121f13793",
+          "summary": {
+            "estimate_2026": "Q3 2026 estimate = 21.13 index points; TTM Sep 2026 = TTM Jun 2026 (81.7032) - Q3 2025 actual (19.81) + Q3 2026 estimate (21.13) = 83.0232; Jul/Aug linear interpolation",
+            "range": "1970-01-02..2026-09-18; 2960 weekly Friday rows; no gaps",
+            "raw_sha256": "ie_data(1).xls 044196da...589c1 (fields Date, P, D)",
+            "smoothing": "dividend_points = trailing_dps_points / Fridays in calendar year; dividend_return = dividend_points / spx_close_prev",
+            "status": "actual 1970-01-02..2025-12-26 (2922); estimate 2026-01-02..2026-09-18 (38)"
+          }
+        },
+        "status_blocks": [
+          [
+            "actual",
+            "1970-01-02",
+            "2025-12-26"
+          ],
+          [
+            "estimate",
+            "2026-01-02",
+            "2026-09-18"
+          ]
+        ],
+        "status_counts": [
+          [
+            "actual",
+            2922
+          ],
+          [
+            "estimate",
+            38
+          ]
+        ],
+        "status_values": [
+          "actual",
+          "estimate"
+        ]
+      },
+      "first_key": "1970-01-02",
+      "last_key": "2026-09-18",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/SPX_dividend_return_weekly_1970_2026.csv",
+      "raw_first_date": "1970-01-02",
+      "raw_last_date": "2026-09-18",
+      "raw_rows": 2960,
+      "resolved_via_alias": false,
+      "role": "dividend",
+      "segments": [],
+      "sha256": "a62191993c42a5692072323d34947d2095b0e5ca162ca63c23ed91ebba7e8cf5",
+      "source_label": "smoothed SPX dividend return",
+      "transformations": [],
+      "used_rows": 2960,
+      "warnings": []
+    },
+    {
+      "adapter": "tvc_oanda_proxy",
+      "canonical": false,
+      "components": [],
+      "config_key": "data.gold_file",
+      "date_convention": "week_start_plus_4",
+      "excluded": [],
+      "extra": {},
+      "first_key": "1970-01-09",
+      "last_key": "2026-09-18",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/GOLD_REAL_weekly_1970_2026.csv",
+      "raw_first_date": "1970-01-05",
+      "raw_last_date": "2026-09-14",
+      "raw_rows": 2959,
+      "resolved_via_alias": true,
+      "role": "gold",
+      "segments": [
+        {
+          "first_key": "1970-01-09",
+          "last_key": "1975-01-10",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 262,
+          "source": "TVC",
+          "verified": true
+        },
+        {
+          "first_key": "1975-01-17",
+          "last_key": "1997-09-05",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1182,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1997-09-12",
+          "last_key": "1997-09-19",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1997-09-26",
+          "last_key": "1997-10-03",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1997-10-10",
+          "last_key": "1997-10-10",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1997-10-17",
+          "last_key": "1997-10-17",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1997-10-24",
+          "last_key": "1997-10-31",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1997-11-07",
+          "last_key": "1997-11-07",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1997-11-14",
+          "last_key": "1997-11-14",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1997-11-21",
+          "last_key": "1997-11-21",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1997-11-28",
+          "last_key": "1997-12-12",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 3,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1997-12-19",
+          "last_key": "1997-12-26",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-01-02",
+          "last_key": "1998-01-02",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-01-09",
+          "last_key": "1998-01-09",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-01-16",
+          "last_key": "1998-01-16",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-01-23",
+          "last_key": "1998-01-23",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-01-30",
+          "last_key": "1998-01-30",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-02-06",
+          "last_key": "1998-02-13",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-02-20",
+          "last_key": "1998-02-20",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-02-27",
+          "last_key": "1998-03-06",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-03-13",
+          "last_key": "1998-03-13",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-03-20",
+          "last_key": "1998-04-10",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 4,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-04-17",
+          "last_key": "1998-04-17",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-04-24",
+          "last_key": "1998-04-24",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-05-01",
+          "last_key": "1998-05-01",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-05-08",
+          "last_key": "1998-05-08",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-05-15",
+          "last_key": "1998-05-15",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-05-22",
+          "last_key": "1998-05-22",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-05-29",
+          "last_key": "1998-05-29",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-06-05",
+          "last_key": "1998-07-03",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 5,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-07-10",
+          "last_key": "1998-07-17",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-07-24",
+          "last_key": "1998-07-24",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-07-31",
+          "last_key": "1998-07-31",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-08-07",
+          "last_key": "1998-08-07",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-08-14",
+          "last_key": "1998-08-14",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-08-21",
+          "last_key": "1998-08-28",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-09-04",
+          "last_key": "1998-09-11",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-09-18",
+          "last_key": "1998-09-25",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "OANDA",
+          "verified": true
+        },
+        {
+          "first_key": "1998-10-02",
+          "last_key": "1998-10-09",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 2,
+          "source": "FOREXCOM_FILL",
+          "verified": true
+        },
+        {
+          "first_key": "1998-10-16",
+          "last_key": "2026-09-18",
+          "note": "",
+          "rebase_factor": null,
+          "rows": 1458,
+          "source": "OANDA",
+          "verified": true
+        }
+      ],
+      "sha256": "5105a0f58b24005cfb3c63e924e954309a374c48380ed6efa4702db25e15eacc",
+      "source_label": "gold proxy (non-LBMA)",
+      "transformations": [
+        "week_key = week_start + 4 days (Q-003)"
+      ],
+      "used_rows": 2959,
+      "warnings": [
+        "gold sources are not LBMA PM: FOREXCOM_FILL, OANDA, TVC",
+        "non-canonical gold proxy (TVC/OANDA); not LBMA Gold Price PM (DATA-003, SIG-009, SEM-003; data blocker Q-002)",
+        "26 rows come from a secondary fill source"
+      ]
+    },
+    {
+      "adapter": "week_end",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.stocks_price_file",
+      "date_convention": "week_end",
+      "excluded": [],
+      "extra": {
+        "build_provenance": {
+          "data_status": "canonical",
+          "file": "US_STOCK_PRICE_WEEKLY_1885_2026.csv.provenance.json",
+          "raw_inputs": [
+            {
+              "archive_member": "STKDATD.DAT",
+              "archive_member_sha256": "4b052585e1dfc146eb3c2fcdf71664ed85e264920b983b6d131971190f2bd451",
+              "name": "stkdatd.zip",
+              "sha256": "34841bb769160902e088b3cfe4ed34704cd1190db2811024f8f01fce03f71289"
+            },
+            {
+              "name": "SP_DLY_SPX, 1W(1).csv",
+              "sha256": "03377c10c943be6a7305b39989ca733d9ee5b6d979a37da1cc1557c85e80b66f"
+            }
+          ],
+          "sha256": "57966c445b8d2687a125394d37c054fbc0e91cd917d302456e93d28abd60c2d8",
+          "splice": {
+            "anchor_schwert_value": "410.4598610098",
+            "anchor_spx_raw_close": "17.66",
+            "first_spx_week": "1928-01-06",
+            "last_schwert_week": "1927-12-30",
+            "rebase_anchor_week": "1927-12-30",
+            "rebase_factor": "23.2423477355492638731596828992",
+            "rebase_factor_float": 23.242347735549266
+          },
+          "summary": {
+            "raw_sha256": "stkdatd.zip 34841bb7...71289; STKDATD.DAT 4b052585...2bd451; SP_DLY_SPX, 1W(1).csv 03377c10...80b66f",
+            "rebase": "anchor 1927-12-30: Schwert 410.4598610098 / SPX raw close 17.66 = 23.2423477355492638731596828992",
+            "schwert_method": "price-only index from Schwert capital gain return; last observation of the Monday-Sunday week -> Friday",
+            "segments": "Schwert 1920-01-02..1927-12-30 (418 rows); SPX 1928-01-06..2026-09-25 (5151 rows)",
+            "spx_method": "TradingView SPX 1W Close; bar timestamp -> Friday of the same calendar week"
+          }
+        }
+      },
+      "first_key": "1920-01-02",
+      "last_key": "2026-09-25",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/US_STOCK_PRICE_WEEKLY_1885_2026.csv",
+      "raw_first_date": "1920-01-02",
+      "raw_last_date": "2026-09-25",
+      "raw_rows": 5569,
+      "resolved_via_alias": false,
+      "role": "stocks_price",
+      "segments": [
+        {
+          "first_key": "1920-01-02",
+          "last_key": "1927-12-30",
+          "note": "from source column",
+          "rebase_factor": null,
+          "rows": 418,
+          "source": "Schwert",
+          "verified": true
+        },
+        {
+          "first_key": "1928-01-06",
+          "last_key": "2026-09-25",
+          "note": "from source column; rebased at 1927-12-30 (provenance sidecar)",
+          "rebase_factor": 23.242347735549266,
+          "rows": 5151,
+          "source": "SPX",
+          "verified": true
+        }
+      ],
+      "sha256": "af1da27aa7d8dc689cb5d2f57f4a9c37e70f95fab18514a5f3087b98078987bd",
+      "source_label": "US stock price index (signal)",
+      "transformations": [
+        "source_date column kept as observation metadata; information available at the Friday week_key (NORM-019)"
+      ],
+      "used_rows": 5569,
+      "warnings": []
+    },
+    {
+      "adapter": "fama_french_csv",
+      "canonical": true,
+      "components": [],
+      "config_key": "data.stocks_return_file",
+      "date_convention": "yyyymmdd_same_calendar_week_friday",
+      "excluded": [],
+      "extra": {
+        "header_line": 5,
+        "nondata_lines": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          5232,
+          5233
+        ],
+        "records": 5226,
+        "zip_member": null
+      },
+      "first_key": "1926-07-02",
+      "last_key": "2026-08-28",
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/F-F_Research_Data_Factors_weekly.csv",
+      "raw_first_date": "1926-07-02",
+      "raw_last_date": "2026-08-28",
+      "raw_rows": 5226,
+      "resolved_via_alias": false,
+      "role": "stocks_return",
+      "segments": [],
+      "sha256": "0f3a628d7c1c9099e29b981f75ae39386196d2e8205cc6c7edfc0487942abd6f",
+      "source_label": "Kenneth R. French data library, weekly factors",
+      "transformations": [
+        "week_key = d - weekday(d) + 4 (NORM-013)",
+        "R_stock=(Mkt-RF+RF)/100",
+        "R_rf=RF/100"
+      ],
+      "used_rows": 5226,
+      "warnings": []
+    }
+  ],
+  "spec_version": "3.1",
+  "timezone": "Europe/Warsaw"
+}
