@@ -1,0 +1,4 @@
+week_key,source,destination,amount,reason,pipeline_step,phase
+2018-09-21,rf_base,rf_reserve_btc,87919.4823064073,band_rebalance_reserve_top_up,3,weekly
+2026-02-20,rf_base,rf_reserve_btc,193632.93537604954,band_rebalance_reserve_top_up,3,weekly
+2026-07-31,rf_reserve_btc,rf_base,368997.1512316242,terminal_consolidation,,terminal

@@ -1,0 +1,65 @@
+severity,code,role,week_key,requirement_ids,message
+WARNING,default_file_alias,btc,,DATA-008,specification default file absent; staged alias /home/globi/proj/2026-backtest-v2/research/14_btc_stagnation_bear/inputs/BTC_P10_weekly_2010_2026.csv used via data profile (Q-001)
+INFO,row_excluded,btc,,,raw row 2010-07-12 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-07-19 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-07-26 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-08-02 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-08-09 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-08-16 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-08-23 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-08-30 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-09-06 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-09-13 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-09-20 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-09-27 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-10-04 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-10-11 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-10-18 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-10-25 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-11-01 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-11-08 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-11-15 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-11-22 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-11-29 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-12-06 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-12-13 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-12-20 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2010-12-27 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-01-03 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-01-10 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-01-17 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-01-24 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-01-31 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-02-07 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-02-14 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-02-21 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-02-28 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-03-07 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-03-14 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-03-21 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-03-28 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-04-04 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-04-11 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-04-18 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-04-25 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-05-02 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-05-09 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-05-16 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-05-23 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-05-30 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-06-06 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-06-13 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2011-06-27 excluded: outside canonical range
+INFO,row_excluded,btc,,,raw row 2026-09-21 excluded: outside canonical range
+WARNING,cpi_imputed,cpi,,NORM-015;REAL-002;SEM-010,CPI 2025-10 missing; previous_available value 324.8 used
+WARNING,range_truncated,dividend,2011-07-15,NORM-011,start truncated from 1970-01-02 to common 2011-07-15 (NORM-011)
+WARNING,dividend_estimate,dividend,2026-01-02,DIV-011,dividend status=estimate used for 2026-01-02..2026-07-31 (tax.dividend_estimate_policy=allow_with_warning)
+WARNING,default_file_alias,gold,,DATA-008,specification default file absent; staged alias /home/globi/proj/2026-backtest-v2/input/data/GOLD_REAL_weekly_1970_2026.csv used via data profile (Q-001)
+WARNING,provenance,gold,,,26 rows come from a secondary fill source
+WARNING,provenance,gold,,,"gold sources are not LBMA PM: FOREXCOM_FILL, OANDA, TVC"
+WARNING,provenance,gold,,,"non-canonical gold proxy (TVC/OANDA); not LBMA Gold Price PM (DATA-003, SIG-009, SEM-003; data blocker Q-002)"
+WARNING,range_truncated,gold,2011-07-15,NORM-011,start truncated from 1970-01-16 to common 2011-07-15 (NORM-011)
+WARNING,missing_week,stocks_price,1933-03-10,NORM-003,no observation for week 1933-03-10
+WARNING,range_truncated,stocks_price,2011-07-15,NORM-011,start truncated from 1920-01-02 to common 2011-07-15 (NORM-011)
+WARNING,missing_week,stocks_return,1933-03-10,NORM-003,no observation for week 1933-03-10
+WARNING,range_truncated,stocks_return,2011-07-15,NORM-011,start truncated from 1926-07-02 to common 2011-07-15 (NORM-011)

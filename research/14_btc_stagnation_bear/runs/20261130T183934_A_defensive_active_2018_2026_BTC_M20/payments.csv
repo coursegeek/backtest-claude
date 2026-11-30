@@ -1,0 +1,9 @@
+week_key,event_type,amount,pipeline_step,funding_source,context,phase
+2023-01-06,capital_gains_tax,22311.441623106184,3,rf_reserve_stocks,sell_to_pay:B_reserves_pro_rata,weekly
+2023-01-06,capital_gains_tax,1940.4213798132027,3,rf_reserve_btc,sell_to_pay:B_reserves_pro_rata,weekly
+2024-01-05,capital_gains_tax,14323.154160313636,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2025-01-03,capital_gains_tax,1614.9480238117549,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2026-01-02,capital_gains_tax,29483.56091836925,3,rf_reserve_btc,sell_to_pay:B_reserves_pro_rata,weekly
+2026-01-02,capital_gains_tax,566.8373144255346,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2026-07-31,capital_gains_tax,223449.9165152955,,rf_base,terminal_settlement,terminal
+2026-07-31,solidarity_tax,7042.087687430633,,rf_base,terminal_settlement,terminal

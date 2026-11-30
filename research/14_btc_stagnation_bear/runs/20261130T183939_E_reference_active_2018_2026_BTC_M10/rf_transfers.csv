@@ -1,0 +1,2 @@
+week_key,source,destination,amount,reason,pipeline_step,phase
+2026-07-31,rf_reserve_btc,rf_base,470760.2609769943,terminal_consolidation,,terminal

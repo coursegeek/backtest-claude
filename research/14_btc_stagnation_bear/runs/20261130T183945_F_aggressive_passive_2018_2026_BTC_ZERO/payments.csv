@@ -1,0 +1,11 @@
+week_key,event_type,amount,pipeline_step,funding_source,context,phase
+2022-01-07,capital_gains_tax,30086.960234387316,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2023-01-06,capital_gains_tax,2.0461958549365007e-10,3,rf_base,sell_to_pay:A_rf_base,weekly
+2023-01-06,capital_gains_tax,21892.007559500853,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2024-01-05,capital_gains_tax,3.296007708852272e-11,3,rf_base,sell_to_pay:A_rf_base,weekly
+2024-01-05,capital_gains_tax,23650.601271214124,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2025-01-03,capital_gains_tax,1.3145594846952306e-10,3,rf_base,sell_to_pay:A_rf_base,weekly
+2025-01-03,capital_gains_tax,36900.97011451247,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2026-01-02,capital_gains_tax,3679.228774182027,3,rf_base,sell_to_pay:C_risky_assets_pro_rata,weekly
+2026-07-31,capital_gains_tax,286657.3665609405,,rf_base,terminal_settlement,terminal
+2026-07-31,solidarity_tax,20348.919275987475,,rf_base,terminal_settlement,terminal
