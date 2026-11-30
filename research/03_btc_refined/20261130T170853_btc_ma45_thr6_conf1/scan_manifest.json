@@ -1,0 +1,121 @@
+{
+  "allocation": "explicit allocation.targets (ALLOC-001)",
+  "as_of_date": "2026-11-30",
+  "asset": null,
+  "base_strategy_sha256": "aaf86a869e8d2b3aaed2916d5b0eca0dc2bbd0ec004699f91849604ee4fc2ed3",
+  "checks": {
+    "one_row_per_grid_point": true,
+    "same_dropped_weeks": true,
+    "same_effective_first_week": true,
+    "same_effective_last_week": true,
+    "same_market_data_object": true,
+    "same_prepared_input_object": true,
+    "same_signal_series_object": true,
+    "same_weeks": true
+  },
+  "code_version": {
+    "git_commit": "7e972fb217fe24077f8619337e4a3b22766f7c88",
+    "working_tree_dirty": false
+  },
+  "command": "rebalance-scan",
+  "common_data_range": [
+    "2011-07-15",
+    "2026-07-31"
+  ],
+  "dropped_incomplete_weeks": 0,
+  "dropped_weeks": [],
+  "effective_first_week": "2013-01-04",
+  "effective_last_week": "2026-07-31",
+  "first_week_rule": "run.start",
+  "grid_order": "resolved grid order as given (never sorted by a result)",
+  "grid_points": [
+    {
+      "grid_index": 1,
+      "updates": {
+        "portfolio.rebalance": "band",
+        "portfolio.rebalance_band_pp": 10.0
+      },
+      "value": 10.0
+    },
+    {
+      "grid_index": 2,
+      "updates": {
+        "portfolio.rebalance": "band",
+        "portfolio.rebalance_band_pp": 20.0
+      },
+      "value": 20.0
+    }
+  ],
+  "grid_units": "percentage points; portfolio.rebalance = band",
+  "no_ranking": "a scan reports the full grid; no objective, ranking or winner",
+  "outputs": {
+    "grid_results": "grid_results.csv (one row per resolved grid point: scan columns + the SUMMARY_FIELDS row of the point's run)",
+    "per_point_files": "none (weekly/trade/tax files of grid points are not written; use 'run' for a single point)",
+    "shared": [
+      "config_resolved.yaml",
+      "data_manifest.json",
+      "validation_report.csv",
+      "weekly_normalized.csv"
+    ]
+  },
+  "prepared_input_sha256": "bdbc35bc3e692926279b86f08299ecf3f5401600c3d1bf93925a0c4b6bdc4b21",
+  "requested_end": "2026-07-31",
+  "requested_start": "2013-01-01",
+  "resolved_grid": [
+    10.0,
+    20.0
+  ],
+  "run_timestamp": "2026-11-30T17:08:53+01:00",
+  "scan_type": "rebalance-scan",
+  "scanned_parameter": "portfolio.rebalance_band_pp",
+  "shared_input": true,
+  "shared_input_statement": "all grid points used one shared prepared data/calendar input: one PreparedRun (weeks, market data, signal series, dividends, CPI) loaded, validated and aligned once; only the scanned strategy parameter differs",
+  "sources": [
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/BTC_REAL_weekly_2010_2026.csv",
+      "role": "btc",
+      "sha256": "147ae79a6973d5b2d175c85cd6502f1e6647e7fa1629b49175842612316f2f26"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/CPIAUCNS.csv",
+      "role": "cpi",
+      "sha256": "f79e3a78837142293449cee4a1a9b1da7be677fb3e989ffb2ef48e8e7cf4cdd7"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/SPX_dividend_return_weekly_1970_2026.csv",
+      "role": "dividend",
+      "sha256": "a62191993c42a5692072323d34947d2095b0e5ca162ca63c23ed91ebba7e8cf5"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/GOLD_REAL_weekly_1970_2026.csv",
+      "role": "gold",
+      "sha256": "5105a0f58b24005cfb3c63e924e954309a374c48380ed6efa4702db25e15eacc"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/US_STOCK_PRICE_WEEKLY_1885_2026.csv",
+      "role": "stocks_price",
+      "sha256": "af1da27aa7d8dc689cb5d2f57f4a9c37e70f95fab18514a5f3087b98078987bd"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/F-F_Research_Data_Factors_weekly.csv",
+      "role": "stocks_return",
+      "sha256": "0f3a628d7c1c9099e29b981f75ae39386196d2e8205cc6c7edfc0487942abd6f"
+    }
+  ],
+  "spec_version": "3.1",
+  "status_semantics": "every row has status=ok; a failing grid point fails the whole scan without output (optimizer rejection statuses are separate)",
+  "targets": {
+    "btc": 0.2,
+    "gold": 0.2,
+    "rf": 0.0,
+    "stocks": 0.6
+  },
+  "tax_profile": "individual_pl",
+  "timezone": "Europe/Warsaw",
+  "warmup_weeks": {
+    "btc": 47,
+    "gold": 47,
+    "stocks": 47
+  },
+  "weeks": 709
+}
