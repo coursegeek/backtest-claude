@@ -1,0 +1,298 @@
+{
+  "active": {
+    "path": "/home/globi/proj/2026-backtest-v2/research/15c_fixed_benchmarks/runs/20261201T105634_FIXED_A_defensive_BTC10",
+    "sha256": {
+      "weekly_portfolio.csv": "f7a5bf045f37c0b13d185d3cca65e184bd42f326707b409bae2fae8d505369f0",
+      "summary.csv": "05b6b56206fe08ebc7f2f64c40226f960c5a99b17cd2c6ffbea60923b6877784",
+      "terminal_settlement.json": "73adfbeb052c0a67b66f43abb1b00abb372e99140a954e72aa75a1e3baf448a8",
+      "config_resolved.yaml": "ef456bf4e08fb1d639d5e08e70616bede1cb2a8adf3a5f1736b1a2c3fa22c11b",
+      "signals.csv": "fcf923712adfae3baf94350263dd3248e0338c88923216e53da0ed614cd49744",
+      "trades.csv": "6533f02471705cd81614e50fd4e22fdc276cb0271ae62412baf323eafd564ca0",
+      "rebalance_events.csv": "e66d385932de28e8e1f0a980086777e14715b37fdd3e3e546902d3148f78fdb8",
+      "rf_transfers.csv": "b82a7c4dcf5ad07e67b623411a1980821b8f0f513cd0a41fd137ddf1fe789fc8"
+    },
+    "run_name": "FIXED_A_defensive_BTC10",
+    "date_range": [
+      "2018-01-05",
+      "2026-07-31"
+    ],
+    "inception_date": "2017-12-29",
+    "final_weekly_nav": 3382761.385492958,
+    "after_tax_terminal_wealth": 3097589.942479642,
+    "strategy_parameters": {
+      "allocation": {
+        "single_asset": false,
+        "targets": "stocks=0.60,gold=0.30,btc=0.10"
+      },
+      "portfolio": {
+        "currency": "PLN",
+        "initial_capital_pln": 1000000.0,
+        "rebalance": "band",
+        "rebalance_band_pp": 15.0,
+        "slippage_bps": 5.0,
+        "transaction_cost_bps": 10.0
+      },
+      "signal": {
+        "confirmation_reset": true,
+        "delay_weeks": 1,
+        "hysteresis": true,
+        "initial_state": "reconstruct_history",
+        "ma_length": 50
+      },
+      "signals": {
+        "btc": {
+          "confirm_weeks": 1,
+          "delay_weeks": 1,
+          "ma_length": 50,
+          "sell_fraction": 1.0,
+          "threshold": 0.04
+        },
+        "default": {
+          "confirm_weeks": 1,
+          "risk_off_action": "sell_fraction_current",
+          "risk_off_target": "rf_reserve_by_asset",
+          "sell_fraction": 0.5,
+          "threshold": 0.03
+        },
+        "gold": {
+          "confirm_weeks": 4,
+          "sell_fraction": 0,
+          "threshold": 0.0
+        },
+        "stocks": {
+          "confirm_weeks": 1,
+          "delay_weeks": 1,
+          "ma_length": 40,
+          "sell_fraction": 0.5,
+          "threshold": 0.02
+        }
+      },
+      "tax": {
+        "assumption_mode": true,
+        "dividend_approx_method": "use_supplied_dividend_return",
+        "dividend_estimate_policy": "allow_with_warning",
+        "dividend_reinvest": "reinvest",
+        "dividend_tax_mode": "smoothed_weekly",
+        "foundation": {
+          "admin_cost_proration": "prorated",
+          "annual_admin_cost_pln": 40000.0,
+          "distribution_file": null,
+          "distribution_tax_base": "distributed_amount",
+          "dividend_rate": 0.15,
+          "internal_trading_tax_rate": 0.0,
+          "rf_interest_rate": 0.0,
+          "setup_cost_pln": 40000.0,
+          "tax_event": "terminal"
+        },
+        "foundation_15": {
+          "distribution_rate": 0.15
+        },
+        "foundation_19": {
+          "distribution_rate": 0.19
+        },
+        "individual": {
+          "capital_gains_rate": 0.19,
+          "cost_basis": "FIFO",
+          "dividend_rate": 0.19,
+          "external_solidarity_base_pln": 0.0,
+          "loss_carryforward_years": 5,
+          "loss_offset_fraction": 1.0,
+          "rf_interest_rate": 0.19,
+          "solidarity_rate": 0.04,
+          "solidarity_threshold_pln": 1000000.0
+        },
+        "none": {
+          "dividend_rate": 0.0
+        },
+        "profile": "individual_pl"
+      }
+    },
+    "effective_signals": {
+      "signal_initial_state": "reconstruct_history",
+      "signal_stocks_ma": "40",
+      "signal_stocks_threshold_off": "0.02",
+      "signal_stocks_threshold_on": "0.02",
+      "signal_stocks_confirm_off": "1",
+      "signal_stocks_confirm_on": "1",
+      "signal_stocks_delay": "1",
+      "signal_stocks_sell_fraction": "0.5",
+      "signal_stocks_risk_off_action": "sell_fraction_current",
+      "signal_gold_ma": "50",
+      "signal_gold_threshold_off": "0.0",
+      "signal_gold_threshold_on": "0.0",
+      "signal_gold_confirm_off": "4",
+      "signal_gold_confirm_on": "4",
+      "signal_gold_delay": "1",
+      "signal_gold_sell_fraction": "0.0",
+      "signal_gold_risk_off_action": "sell_fraction_current",
+      "signal_btc_ma": "50",
+      "signal_btc_threshold_off": "0.04",
+      "signal_btc_threshold_on": "0.04",
+      "signal_btc_confirm_off": "1",
+      "signal_btc_confirm_on": "1",
+      "signal_btc_delay": "1",
+      "signal_btc_sell_fraction": "1.0",
+      "signal_btc_risk_off_action": "sell_fraction_current"
+    },
+    "max_nav_identity_error": 9.313225746154785e-10
+  },
+  "benchmark": {
+    "path": "/home/globi/proj/2026-backtest-v2/research/13_btc_return_scenarios/runs/20261130T183252_A_defensive_passive_2018_2026_BTC100",
+    "sha256": {
+      "weekly_portfolio.csv": "20e39e3e5390ded5113e185a924de88ee4a3359b2fa95d629da09ba85515097a",
+      "summary.csv": "c65b5c6ff0efff00ea8d77871585c17d8cb6cdbb242e3172e217b9ec861d2350",
+      "terminal_settlement.json": "3724b971e7857a2291c9f0be0b5899253485bab4341a6647f0611f5021cf1500",
+      "config_resolved.yaml": "043025f6565b0e435a8b2840cd738f1ba228749573db3bea13cb316d545661cc"
+    },
+    "run_name": "A_defensive_passive_2018_2026_BTC100",
+    "date_range": [
+      "2018-01-05",
+      "2026-07-31"
+    ],
+    "inception_date": "2017-12-29",
+    "final_weekly_nav": 3420036.99298158,
+    "after_tax_terminal_wealth": 3000280.4123554565,
+    "strategy_parameters": {
+      "allocation": {
+        "single_asset": false,
+        "targets": "stocks=0.60,gold=0.30,btc=0.10"
+      },
+      "portfolio": {
+        "currency": "PLN",
+        "initial_capital_pln": 1000000.0,
+        "rebalance": "band",
+        "rebalance_band_pp": 15.0,
+        "slippage_bps": 5.0,
+        "transaction_cost_bps": 10.0
+      },
+      "signal": {
+        "confirmation_reset": true,
+        "delay_weeks": 1,
+        "hysteresis": true,
+        "initial_state": "reconstruct_history",
+        "ma_length": 50
+      },
+      "signals": {
+        "btc": {
+          "confirm_weeks": 1,
+          "delay_weeks": 1,
+          "ma_length": 50,
+          "sell_fraction": 0,
+          "threshold": 0.04
+        },
+        "default": {
+          "confirm_weeks": 1,
+          "risk_off_action": "sell_fraction_current",
+          "risk_off_target": "rf_reserve_by_asset",
+          "sell_fraction": 0.5,
+          "threshold": 0.03
+        },
+        "gold": {
+          "confirm_weeks": 4,
+          "sell_fraction": 0,
+          "threshold": 0.0
+        },
+        "stocks": {
+          "confirm_weeks": 1,
+          "delay_weeks": 1,
+          "ma_length": 40,
+          "sell_fraction": 0,
+          "threshold": 0.02
+        }
+      },
+      "tax": {
+        "assumption_mode": true,
+        "dividend_approx_method": "use_supplied_dividend_return",
+        "dividend_estimate_policy": "allow_with_warning",
+        "dividend_reinvest": "reinvest",
+        "dividend_tax_mode": "smoothed_weekly",
+        "foundation": {
+          "admin_cost_proration": "prorated",
+          "annual_admin_cost_pln": 40000.0,
+          "distribution_file": null,
+          "distribution_tax_base": "distributed_amount",
+          "dividend_rate": 0.15,
+          "internal_trading_tax_rate": 0.0,
+          "rf_interest_rate": 0.0,
+          "setup_cost_pln": 40000.0,
+          "tax_event": "terminal"
+        },
+        "foundation_15": {
+          "distribution_rate": 0.15
+        },
+        "foundation_19": {
+          "distribution_rate": 0.19
+        },
+        "individual": {
+          "capital_gains_rate": 0.19,
+          "cost_basis": "FIFO",
+          "dividend_rate": 0.19,
+          "external_solidarity_base_pln": 0.0,
+          "loss_carryforward_years": 5,
+          "loss_offset_fraction": 1.0,
+          "rf_interest_rate": 0.19,
+          "solidarity_rate": 0.04,
+          "solidarity_threshold_pln": 1000000.0
+        },
+        "none": {
+          "dividend_rate": 0.0
+        },
+        "profile": "individual_pl"
+      }
+    },
+    "effective_signals": {
+      "signal_initial_state": "reconstruct_history",
+      "signal_stocks_ma": "40",
+      "signal_stocks_threshold_off": "0.02",
+      "signal_stocks_threshold_on": "0.02",
+      "signal_stocks_confirm_off": "1",
+      "signal_stocks_confirm_on": "1",
+      "signal_stocks_delay": "1",
+      "signal_stocks_sell_fraction": "0.0",
+      "signal_stocks_risk_off_action": "sell_fraction_current",
+      "signal_gold_ma": "50",
+      "signal_gold_threshold_off": "0.0",
+      "signal_gold_threshold_on": "0.0",
+      "signal_gold_confirm_off": "4",
+      "signal_gold_confirm_on": "4",
+      "signal_gold_delay": "1",
+      "signal_gold_sell_fraction": "0.0",
+      "signal_gold_risk_off_action": "sell_fraction_current",
+      "signal_btc_ma": "50",
+      "signal_btc_threshold_off": "0.04",
+      "signal_btc_threshold_on": "0.04",
+      "signal_btc_confirm_off": "1",
+      "signal_btc_confirm_on": "1",
+      "signal_btc_delay": "1",
+      "signal_btc_sell_fraction": "0.0",
+      "signal_btc_risk_off_action": "sell_fraction_current"
+    },
+    "max_nav_identity_error": 6.984919309616089e-10
+  },
+  "event_counts": {
+    "weekly_observations": 448,
+    "signal_observations": 1344,
+    "confirmations": 28,
+    "weekly_transactions": 30,
+    "terminal_transactions": 2,
+    "rebalances": 2,
+    "by_reason": {
+      "signal_exit": 10,
+      "signal_reentry": 9,
+      "sell_to_pay": 6,
+      "band_rebalance": 5,
+      "terminal_liquidation": 2
+    }
+  },
+  "validation": {
+    "portfolio_identity": "pass",
+    "summary_reconciliation": "pass",
+    "signal_coverage": "pass",
+    "trade_count_reconciliation": "pass",
+    "confirmation_links": 19,
+    "preserved_transaction_rows": 32,
+    "unknown_reasons": [],
+    "a10_reference": "pass",
+    "a10_mismatches": {}
+  }
+}
