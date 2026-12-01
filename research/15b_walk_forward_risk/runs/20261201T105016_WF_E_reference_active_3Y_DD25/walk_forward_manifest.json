@@ -1,0 +1,860 @@
+{
+  "as_of_date": "2026-11-30",
+  "candidates_per_window": 36,
+  "code_version": {
+    "git_commit": "f56da02999781193b828d10d7ea2e905a94bbf16",
+    "working_tree_dirty": false
+  },
+  "command": "optimize",
+  "first_week_rule": "run.start",
+  "global_first_week": "2015-01-02",
+  "global_last_week": "2026-07-31",
+  "grids": {
+    "btc_weight": [
+      0.0,
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.25
+    ],
+    "gold_weight": [
+      0.4,
+      0.35,
+      0.3,
+      0.25,
+      0.2,
+      0.15
+    ],
+    "nesting": [
+      "btc",
+      "gold",
+      "stocks"
+    ],
+    "rf_weight": 0.0,
+    "stocks_weight": [
+      0.6
+    ]
+  },
+  "jobs_effective": 2,
+  "jobs_requested": 2,
+  "max_drawdown_limit": 0.25,
+  "mode": "walk-forward",
+  "no_future_training_checks_passed": true,
+  "objective": "after_tax_cagr",
+  "objective_direction": "maximize",
+  "oos_first_week": "2018-01-05",
+  "oos_last_week": "2026-07-31",
+  "parallel_training": true,
+  "parameters": [
+    "weights"
+  ],
+  "prepared_input_sha256": "4a51ad7858893d1b658177d38c6fd17c990c30e1eb7a6b7c5cff976ab33612b1",
+  "required_assets_union": [
+    "stocks",
+    "gold",
+    "btc"
+  ],
+  "robustness": "WF-005: per window the five best eligible candidates (Q-041 order) and the grid neighbours of the selection (one step on one axis) with their objective gap; every training row carries eligible_rank, objective_gap_to_selected and selected_neighbour (training_grid_results.csv)",
+  "run_timestamp": "2026-12-01T10:50:16+01:00",
+  "sources": [
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/BTC_REAL_weekly_2010_2026.csv",
+      "role": "btc",
+      "sha256": "147ae79a6973d5b2d175c85cd6502f1e6647e7fa1629b49175842612316f2f26"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/CPIAUCNS.csv",
+      "role": "cpi",
+      "sha256": "f79e3a78837142293449cee4a1a9b1da7be677fb3e989ffb2ef48e8e7cf4cdd7"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/SPX_dividend_return_weekly_1970_2026.csv",
+      "role": "dividend",
+      "sha256": "a62191993c42a5692072323d34947d2095b0e5ca162ca63c23ed91ebba7e8cf5"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/GOLD_REAL_weekly_1970_2026.csv",
+      "role": "gold",
+      "sha256": "5105a0f58b24005cfb3c63e924e954309a374c48380ed6efa4702db25e15eacc"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/US_STOCK_PRICE_WEEKLY_1885_2026.csv",
+      "role": "stocks_price",
+      "sha256": "af1da27aa7d8dc689cb5d2f57f4a9c37e70f95fab18514a5f3087b98078987bd"
+    },
+    {
+      "path": "/home/globi/proj/2026-backtest-v2/input/data/F-F_Research_Data_Factors_weekly.csv",
+      "role": "stocks_return",
+      "sha256": "0f3a628d7c1c9099e29b981f75ae39386196d2e8205cc6c7edfc0487942abd6f"
+    }
+  ],
+  "spec_version": "3.1",
+  "state_carry": "NAV, holdings, rf_base and reserves, lots (ids, cost basis), unit prices, realizations, loss buckets, open tax year and liabilities, foundation admin state and totals carried across OOS boundaries; no terminal settlement before the last OOS week (Q-022)",
+  "step_rule": "calendar years",
+  "step_years": 1.0,
+  "tax_profile": "individual_pl",
+  "test_years": 1,
+  "tie_break": [
+    "objective",
+    "lower_maxDD",
+    "lower_turnover",
+    "lexicographic_weights",
+    "grid_index (identical weights, signal dimensions)"
+  ],
+  "train_years": 3,
+  "warmup_weeks": {
+    "btc": 52,
+    "gold": 55,
+    "stocks": 42
+  },
+  "window_rules": {
+    "actual_oos_end": "retained week before the next test_start; the last one ends at the global end (WF-015)",
+    "actual_test_days": "actual_oos_end - test_start + 1 calendar day; actual_test_years = actual_test_days / 365.2425 (WF-016)",
+    "anchored_train_start": "the earliest training week",
+    "first_test_anchor": "earliest training week + train_years calendar years (full training history mandatory, Q-020)",
+    "nominal_test_end": "last Friday before anchor + test_years",
+    "rolling_train_start": "first retained Friday >= anchor - train_years",
+    "test_start": "first retained Friday >= anchor",
+    "train_end": "last retained Friday < test_start"
+  },
+  "window_type": "rolling",
+  "windows": [
+    {
+      "actual_oos_end": "2018-12-28",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2018-01-02",
+      "eligible_points": 6,
+      "evaluated_points": 6,
+      "max_training_week": "2017-12-31",
+      "no_future_training": true,
+      "nominal_test_end": "2018-12-28",
+      "raw_grid_points": 36,
+      "rejected_points": 30,
+      "selected_grid_index": 36,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 30,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.15,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 35,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.25,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.4989161897141521,
+      "test_start": "2018-01-05",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 36,
+          "objective_value": 0.4989161897141521
+        },
+        {
+          "gap_to_selected": 0.09183868806703077,
+          "grid_index": 29,
+          "objective_value": 0.4070775016471213
+        },
+        {
+          "gap_to_selected": 0.180324025045848,
+          "grid_index": 22,
+          "objective_value": 0.3185921646683041
+        },
+        {
+          "gap_to_selected": 0.2530357432441259,
+          "grid_index": 15,
+          "objective_value": 0.24588044647002616
+        },
+        {
+          "gap_to_selected": 0.32126916664144933,
+          "grid_index": 8,
+          "objective_value": 0.17764702307270275
+        }
+      ],
+      "train_end": "2017-12-29",
+      "train_start": "2015-01-02",
+      "training_input_sha256": "58b21d646279caf461a6960da746bdd0572fab7d3c2fad91680b3f6061740a51",
+      "window_id": 1
+    },
+    {
+      "actual_oos_end": "2019-12-27",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2019-01-02",
+      "eligible_points": 4,
+      "evaluated_points": 6,
+      "max_training_week": "2018-12-30",
+      "no_future_training": true,
+      "nominal_test_end": "2019-12-27",
+      "raw_grid_points": 36,
+      "rejected_points": 32,
+      "selected_grid_index": 22,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 16,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.1,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 21,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.3,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 23,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 28,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.28421304608809894,
+      "test_start": "2019-01-04",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 22,
+          "objective_value": 0.28421304608809894
+        },
+        {
+          "gap_to_selected": 0.05893187556735491,
+          "grid_index": 15,
+          "objective_value": 0.22528117052074403
+        },
+        {
+          "gap_to_selected": 0.1368044332399363,
+          "grid_index": 8,
+          "objective_value": 0.14740861284816265
+        },
+        {
+          "gap_to_selected": 0.2168965582870339,
+          "grid_index": 1,
+          "objective_value": 0.06731648780106503
+        }
+      ],
+      "train_end": "2018-12-28",
+      "train_start": "2016-01-08",
+      "training_input_sha256": "d2293c36e50aaa0d8b82e83c420f57a5629a41e0e6188c846e5c2aad5530737d",
+      "window_id": 2
+    },
+    {
+      "actual_oos_end": "2021-01-01",
+      "actual_test_days": 365,
+      "actual_test_years": 0.9993360575508052,
+      "anchor": "2020-01-02",
+      "eligible_points": 5,
+      "evaluated_points": 6,
+      "max_training_week": "2019-12-29",
+      "no_future_training": true,
+      "nominal_test_end": "2021-01-01",
+      "raw_grid_points": 36,
+      "rejected_points": 31,
+      "selected_grid_index": 29,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 23,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 28,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 30,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.15,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 35,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.25,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.3071672841980748,
+      "test_start": "2020-01-03",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 29,
+          "objective_value": 0.3071672841980748
+        },
+        {
+          "gap_to_selected": 0.03523331643753069,
+          "grid_index": 22,
+          "objective_value": 0.2719339677605441
+        },
+        {
+          "gap_to_selected": 0.0905940022575078,
+          "grid_index": 15,
+          "objective_value": 0.21657328194056702
+        },
+        {
+          "gap_to_selected": 0.12949244404928772,
+          "grid_index": 8,
+          "objective_value": 0.1776748401487871
+        },
+        {
+          "gap_to_selected": 0.20121647214608007,
+          "grid_index": 1,
+          "objective_value": 0.10595081205199475
+        }
+      ],
+      "train_end": "2019-12-27",
+      "train_start": "2017-01-06",
+      "training_input_sha256": "d8c31a727bde4baa6d267e0c153816e4a80e13235ddd9da0e597a6111bd43d7c",
+      "window_id": 3
+    },
+    {
+      "actual_oos_end": "2021-12-31",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2021-01-02",
+      "eligible_points": 5,
+      "evaluated_points": 6,
+      "max_training_week": "2021-01-03",
+      "no_future_training": true,
+      "nominal_test_end": "2021-12-31",
+      "raw_grid_points": 36,
+      "rejected_points": 31,
+      "selected_grid_index": 29,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 23,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 28,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 30,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.15,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 35,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.25,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.18985009915219586,
+      "test_start": "2021-01-08",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 29,
+          "objective_value": 0.18985009915219586
+        },
+        {
+          "gap_to_selected": 0.04127833924555513,
+          "grid_index": 22,
+          "objective_value": 0.14857175990664073
+        },
+        {
+          "gap_to_selected": 0.05072016252378675,
+          "grid_index": 15,
+          "objective_value": 0.1391299366284091
+        },
+        {
+          "gap_to_selected": 0.060321880213394685,
+          "grid_index": 8,
+          "objective_value": 0.12952821893880118
+        },
+        {
+          "gap_to_selected": 0.07009043221876121,
+          "grid_index": 1,
+          "objective_value": 0.11975966693343465
+        }
+      ],
+      "train_end": "2021-01-01",
+      "train_start": "2018-01-05",
+      "training_input_sha256": "3bb3fde23abf104df9c1b46641549f8eb6228f4d13b45f3f4627ce794ace604d",
+      "window_id": 4
+    },
+    {
+      "actual_oos_end": "2022-12-30",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2022-01-02",
+      "eligible_points": 4,
+      "evaluated_points": 6,
+      "max_training_week": "2022-01-02",
+      "no_future_training": true,
+      "nominal_test_end": "2022-12-30",
+      "raw_grid_points": 36,
+      "rejected_points": 32,
+      "selected_grid_index": 22,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 16,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.1,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 21,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.3,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 23,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 28,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.2864890651520673,
+      "test_start": "2022-01-07",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 22,
+          "objective_value": 0.2864890651520673
+        },
+        {
+          "gap_to_selected": 0.03689184759278108,
+          "grid_index": 15,
+          "objective_value": 0.2495972175592862
+        },
+        {
+          "gap_to_selected": 0.06507323594011494,
+          "grid_index": 8,
+          "objective_value": 0.22141582921195235
+        },
+        {
+          "gap_to_selected": 0.10999816977211418,
+          "grid_index": 1,
+          "objective_value": 0.1764908953799531
+        }
+      ],
+      "train_end": "2021-12-31",
+      "train_start": "2019-01-04",
+      "training_input_sha256": "8af1205e66c8af0069cc3125e6fbde5128bb622ab58a0428d7d83ef7d702baac",
+      "window_id": 5
+    },
+    {
+      "actual_oos_end": "2023-12-29",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2023-01-02",
+      "eligible_points": 2,
+      "evaluated_points": 6,
+      "max_training_week": "2023-01-01",
+      "no_future_training": true,
+      "nominal_test_end": "2023-12-29",
+      "raw_grid_points": 36,
+      "rejected_points": 34,
+      "selected_grid_index": 8,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 2,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.0,
+          "weight_gold": 0.35,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 7,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.05,
+          "weight_gold": 0.4,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 9,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.05,
+          "weight_gold": 0.3,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 14,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.1,
+          "weight_gold": 0.35,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.09263563948609166,
+      "test_start": "2023-01-06",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 8,
+          "objective_value": 0.09263563948609166
+        },
+        {
+          "gap_to_selected": 0.03740809238000997,
+          "grid_index": 1,
+          "objective_value": 0.05522754710608169
+        }
+      ],
+      "train_end": "2022-12-30",
+      "train_start": "2020-01-03",
+      "training_input_sha256": "ff525bcd7f7e244e6261f9b3ce8195b8e2c373bdc0dfe3fa7e37496763276ec8",
+      "window_id": 6
+    },
+    {
+      "actual_oos_end": "2024-12-27",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2024-01-02",
+      "eligible_points": 3,
+      "evaluated_points": 6,
+      "max_training_week": "2023-12-31",
+      "no_future_training": true,
+      "nominal_test_end": "2024-12-27",
+      "raw_grid_points": 36,
+      "rejected_points": 33,
+      "selected_grid_index": 15,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 9,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.05,
+          "weight_gold": 0.3,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 14,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.1,
+          "weight_gold": 0.35,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 16,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.1,
+          "weight_gold": 0.25,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 21,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.15,
+          "weight_gold": 0.3,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.06833554214436632,
+      "test_start": "2024-01-05",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 15,
+          "objective_value": 0.06833554214436632
+        },
+        {
+          "gap_to_selected": 0.009981311874391663,
+          "grid_index": 8,
+          "objective_value": 0.05835423026997466
+        },
+        {
+          "gap_to_selected": 0.020153529750208454,
+          "grid_index": 1,
+          "objective_value": 0.04818201239415787
+        }
+      ],
+      "train_end": "2023-12-29",
+      "train_start": "2021-01-08",
+      "training_input_sha256": "4850369600eb5cda55171745543550c1c327693536324f22225c0148eb89cd99",
+      "window_id": 7
+    },
+    {
+      "actual_oos_end": "2025-12-26",
+      "actual_test_days": 358,
+      "actual_test_years": 0.9801707085018857,
+      "anchor": "2025-01-02",
+      "eligible_points": 6,
+      "evaluated_points": 6,
+      "max_training_week": "2024-12-29",
+      "no_future_training": true,
+      "nominal_test_end": "2025-12-26",
+      "raw_grid_points": 36,
+      "rejected_points": 30,
+      "selected_grid_index": 36,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 30,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.15,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 35,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.25,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.15924606976387956,
+      "test_start": "2025-01-03",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 36,
+          "objective_value": 0.15924606976387956
+        },
+        {
+          "gap_to_selected": 0.014448007514650918,
+          "grid_index": 29,
+          "objective_value": 0.14479806224922864
+        },
+        {
+          "gap_to_selected": 0.026992161213259536,
+          "grid_index": 22,
+          "objective_value": 0.13225390855062003
+        },
+        {
+          "gap_to_selected": 0.03734650991201538,
+          "grid_index": 15,
+          "objective_value": 0.12189955985186418
+        },
+        {
+          "gap_to_selected": 0.055853744397890814,
+          "grid_index": 8,
+          "objective_value": 0.10339232536598875
+        }
+      ],
+      "train_end": "2024-12-27",
+      "train_start": "2022-01-07",
+      "training_input_sha256": "1bcdf9d2a212599c31d64647ce77460508c063624657c240639f59169ba842be",
+      "window_id": 8
+    },
+    {
+      "actual_oos_end": "2026-07-31",
+      "actual_test_days": 211,
+      "actual_test_years": 0.5776983784745751,
+      "anchor": "2026-01-02",
+      "eligible_points": 6,
+      "evaluated_points": 6,
+      "max_training_week": "2025-12-28",
+      "no_future_training": true,
+      "nominal_test_end": "2027-01-01",
+      "raw_grid_points": 36,
+      "rejected_points": 30,
+      "selected_grid_index": 36,
+      "selected_neighbours": [
+        {
+          "gap_to_selected": null,
+          "grid_index": 30,
+          "objective_value": null,
+          "status": "rejected_weight_sum_lt_1",
+          "weight_btc": 0.2,
+          "weight_gold": 0.15,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 0.95
+        },
+        {
+          "gap_to_selected": null,
+          "grid_index": 35,
+          "objective_value": null,
+          "status": "rejected_weight_sum_gt_1",
+          "weight_btc": 0.25,
+          "weight_gold": 0.2,
+          "weight_rf": 0.0,
+          "weight_stocks": 0.6,
+          "weight_sum": 1.05
+        }
+      ],
+      "selected_objective_value": 0.282186177044891,
+      "test_start": "2026-01-02",
+      "top_eligible": [
+        {
+          "gap_to_selected": 0.0,
+          "grid_index": 36,
+          "objective_value": 0.282186177044891
+        },
+        {
+          "gap_to_selected": 0.005708052335509306,
+          "grid_index": 29,
+          "objective_value": 0.2764781247093817
+        },
+        {
+          "gap_to_selected": 0.01089081068530251,
+          "grid_index": 22,
+          "objective_value": 0.2712953663595885
+        },
+        {
+          "gap_to_selected": 0.011274655394075905,
+          "grid_index": 15,
+          "objective_value": 0.2709115216508151
+        },
+        {
+          "gap_to_selected": 0.03411374609149198,
+          "grid_index": 8,
+          "objective_value": 0.24807243095339904
+        }
+      ],
+      "train_end": "2025-12-26",
+      "train_start": "2023-01-06",
+      "training_input_sha256": "5c03d6e77f024adaacfca7f18224ad1004460722fc63fb89bb0dedec47b0f9c0",
+      "window_id": 9
+    }
+  ]
+}
