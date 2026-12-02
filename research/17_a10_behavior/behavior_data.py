@@ -22,6 +22,7 @@ REASONS = {
     "signal_exit": ("strategy_signal", "Wyjście na sygnał"),
     "signal_reentry": ("strategy_signal", "Powrót na sygnał"),
     "band_rebalance": ("strategy_rebalance", "Korekta wag"),
+    "walk_forward_rebalance": ("strategy_rebalance", "Zmiana wag walk-forward"),
     "sell_to_pay": ("payment", "Sprzedaż na pokrycie płatności"),
     "terminal_liquidation": ("settlement", "Likwidacja końcowa"),
 }
@@ -60,7 +61,7 @@ class Source:
 def numbers(frame, fields, source, nullable=()):
     for field in fields:
         try:
-            values = pd.to_numeric(frame[field].replace("", float("nan")), errors="raise")
+            values = pd.to_numeric(frame[field].where(frame[field].ne("")), errors="raise")
             valid = values.dropna().map(math.isfinite).all()
             require(valid and (field in nullable or values.notna().all()), "missing or nonfinite")
             frame[field] = values
@@ -93,9 +94,25 @@ class Portfolio:
 
 def load_portfolio(path, detailed=True):
     source = Source(path)
+    weekly = source.csv("weekly_portfolio.csv", ["week_key", "nav_end"])
+    needed = ["run_name", "inception_date", "weekly_path_start_nav", "weeks", "pre_terminal_nav",
+              "after_tax_terminal_wealth", "trade_count", "terminal_trade_count"]
+    table = source.csv("summary.csv", needed)
+    require(len(table) == 1, "summary.csv: expected one run")
+    dates(table, ["inception_date"])
+    summary = table.iloc[0].to_dict()
     values = [f"value_{component}" for component in COMPONENTS]
     targets = [f"target_{s}" for s in SLEEVES]
-    weekly = source.csv("weekly_portfolio.csv", ["week_key", "nav_end", *values, *targets])
+    for asset in SLEEVES:
+        target = f"target_{asset}"
+        if summary.get(target) and float(summary[target]) == 0:
+            if target not in weekly:
+                weekly[target] = 0.0  # Fixed target explicitly supplied by the summary.
+            if not pd.to_numeric(weekly[target]).any() and asset in ASSETS:
+                for field in (f"value_{asset}", f"value_rf_reserve_{asset}"):
+                    if field not in weekly:
+                        values.remove(field)
+    columns(weekly, [*values, *targets], "weekly_portfolio.csv")
     dates(weekly, ["week_key"])
     weekly = weekly.sort_values("week_key").reset_index(drop=True)
     require(len(weekly) and weekly.week_key.is_unique, "Expected distinct weekly portfolio observations")
@@ -104,17 +121,10 @@ def load_portfolio(path, detailed=True):
     error = (weekly[values].sum(axis=1) - weekly.nav_end).abs()
     require((error <= 1e-6 + weekly.nav_end * 1e-10).all(), "Asset and RF values do not sum to NAV")
     for comp in COMPONENTS:
+        if f"value_{comp}" not in weekly:
+            continue
         weekly[f"exposure_{comp}"] = weekly[f"value_{comp}"] / weekly.nav_end
 
-    needed = ["run_name", "inception_date", "weekly_path_start_nav", "weeks", "pre_terminal_nav",
-              "after_tax_terminal_wealth", "trade_count", "terminal_trade_count"]
-    if detailed:
-        needed += [f"signal_{a}_{f}" for a in ASSETS for f in
-                   ("ma", "threshold_off", "threshold_on", "sell_fraction")]
-    table = source.csv("summary.csv", needed)
-    require(len(table) == 1, "summary.csv: expected one run")
-    dates(table, ["inception_date"])
-    summary = table.iloc[0].to_dict()
     terminal = json.load(source.read("terminal_settlement.json"))
     columns(terminal, ["pre_terminal_nav", "after_tax_terminal_wealth", "last_week"], "terminal_settlement.json")
     require(len(weekly) == int(summary["weeks"]), "summary.csv: weekly count mismatch")
@@ -125,6 +135,9 @@ def load_portfolio(path, detailed=True):
             "Final NAV or after-tax wealth mismatch between portfolio, summary and settlement")
     config = yaml.safe_load(source.read("config_resolved.yaml"))
     columns(config, ["allocation", "portfolio", "signal", "signals", "tax"], "config_resolved.yaml")
+    if detailed:
+        columns(summary, [f"signal_{a}_{f}" for a in ASSETS if weekly[f"target_{a}"].gt(0).any()
+                          for f in ("ma", "threshold_off", "threshold_on", "sell_fraction")], "summary.csv")
     return Portfolio(source, weekly, summary, terminal, config, float(error.max()))
 
 
@@ -132,7 +145,10 @@ def load_signals(portfolio):
     signals = portfolio.source.csv("signals.csv", ["week_key", "asset", "confirmed_signal", "effective_state",
                                                   *SIGNAL_FIELDS])
     dates(signals, ["week_key", "available_at", "scheduled_execution_week"], ["scheduled_execution_week"])
-    expected = pd.MultiIndex.from_product([ASSETS, portfolio.weekly.week_key])
+    assets = set(signals.asset)
+    held = {a for a in ASSETS if portfolio.weekly["target_" + a].gt(0).any()}
+    require(held <= assets <= set(ASSETS), "signals.csv: missing or unknown asset")
+    expected = pd.MultiIndex.from_product([sorted(assets), portfolio.weekly.week_key])
     keys = pd.MultiIndex.from_frame(signals[["asset", "week_key"]])
     require(keys.is_unique and not len(expected.difference(keys)) and not len(keys.difference(expected)),
             "signals.csv: expected one observation per asset and portfolio week")
@@ -187,7 +203,10 @@ def rebalance_details(portfolio, events):
     rebalances = portfolio.source.csv("rebalance_events.csv", ["week_key", "trigger_source_week", "reason",
                                      "nominal_execution_week", "max_deviation", "transaction_costs", "slippage", *weights])
     transfers = portfolio.source.csv("rf_transfers.csv", ["week_key", "phase", "reason", "source", "destination", "amount"])
-    numbers(rebalances, ["max_deviation", "transaction_costs", "slippage", *weights], "rebalance_events.csv")
+    numbers(rebalances, ["max_deviation", "transaction_costs", "slippage", *weights], "rebalance_events.csv",
+            nullable=["max_deviation"])
+    require(rebalances.loc[rebalances.reason != "walk_forward_rebalance", "max_deviation"].notna().all(),
+            "Missing deviation for a band rebalance")
     dates(rebalances, ["week_key", "trigger_source_week", "nominal_execution_week"], ["trigger_source_week", "nominal_execution_week"])
     require(rebalances.week_key.is_unique, "Ambiguous rebalance execution week")
     related_trades, related_transfers = [], []

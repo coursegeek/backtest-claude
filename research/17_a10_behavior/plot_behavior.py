@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build a standalone HTML dashboard from completed Backtest V2 runs."""
 import argparse
+import base64
+import gzip
 from html import escape
 import json
 from pathlib import Path
@@ -11,7 +13,7 @@ from plotly.offline import get_plotlyjs
 import yaml
 
 from behavior_charts import (CATEGORIES, category, composition, label, performance, pl_number, rebalance_chart,
-                             signal_panel, timeline)
+                             relative_performance, signal_panel, timeline)
 from behavior_data import ASSETS, SLEEVES, analyze
 
 HERE = Path(__file__).resolve().parent
@@ -46,45 +48,131 @@ def signal_caption(p, asset):
             f"sprzedawana część pozycji {pl_number(100*float(parameter('sell_fraction')), 0)}%")
 
 
-def dashboard(active, benchmark, signals, events, rebalances, summary, inception, figures):
+def comparison_stats(active, passive):
+    def metric(summary, key, factor):
+        value = summary.get(key)
+        return float(value) * factor if value not in (None, "") else None
+
+    stats = {}
+    for key in ("cagr", "max_drawdown", "pre_terminal_nav", "after_tax_terminal_wealth"):
+        factor = 100 if key in ("cagr", "max_drawdown") else 1
+        left, right = metric(active, key, factor), metric(passive, key, factor)
+        stats[key] = [left, right, left - right if left is not None and right is not None else None]
+    _, right, delta = stats["max_drawdown"]
+    stats["reduction_pp"] = -delta if delta is not None else None
+    stats["reduction_pct"] = -100 * delta / right if right and delta is not None else None
+    return stats
+
+
+def comparison_table(stats, name, weekly):
+    rows = []
+    for title, key, unit in [
+        ("CAGR", "cagr", "%"), ("Maksymalne obsunięcie", "max_drawdown", "%"),
+        ("Ostatni tygodniowy NAV", "pre_terminal_nav", "PLN"),
+        ("Majątek po rozliczeniu", "after_tax_terminal_wealth", "PLN"),
+    ]:
+        left, right, delta = stats[key]
+        rows.append(f"<tr><th>{title} ({unit})</th><td>{pl_number(left)}</td><td>{pl_number(right)}</td>"
+                    f"<td>{pl_number(delta)} {'p.p.' if unit == '%' else unit}</td></tr>")
+    reduction, relative = stats["reduction_pp"], stats["reduction_pct"]
+    chart = ('<h3>Względna przewaga tygodniowego NAV</h3><div class="relative-chart" id="relative"></div>'
+             if weekly else '<p>Brak obu tygodniowych ścieżek NAV do obliczenia przewagi w czasie.</p>')
+    return ('<details id="comparison" class="comparison"><summary>Porównanie z portfelem pasywnym</summary>'
+            f'<p>Portfel pasywny · {escape(name)}</p><p>CAGR i obsunięcie według metryk przed podatkiem. '
+            'Wykres względny wykorzystuje raportowany tygodniowy NAV.</p>'
+            '<div class="tablebox"><table><thead><tr><th>Miara</th><th>Aktywny</th><th>Pasywny</th>'
+            '<th>Aktywny − pasywny</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
+            f'<p>Redukcja obsunięcia: {pl_number(reduction)} p.p. · względem pasywnego: {pl_number(relative)}%</p>'
+            + chart + '</details>')
+
+
+def render_dashboard(active, benchmark, signals, events, rebalances, summary, inception, entry=None, metrics_reference=None):
     weeks = active.weekly.week_key
-    starts = [weeks.min(), signals.available_at.min()]
-    ends = [weeks.max(), signals.available_at.max()]
+    starts, ends = [weeks.min()], [weeks.max()]
+    if signals is not None and len(signals):
+        starts.append(signals.available_at.min())
+        ends.append(signals.available_at.max())
     for p in (active, benchmark):
         if p:
             starts.append(p.summary["inception_date"] if inception else p.weekly.week_key.min())
             ends.append(p.weekly.week_key.max())
+    funded = [a for a in ASSETS if active.weekly["target_" + a].gt(0).any()]
+    passive = (entry["mode"] == "passive" if entry else bool(funded) and all(
+        active.summary.get("signal_" + a + "_sell_fraction") and float(active.summary["signal_" + a + "_sell_fraction"]) == 0
+        for a in funded))
+    nav, dd = performance(active, benchmark, events, inception, "Pasywny" if passive else "Aktywny")
+    figures = {"nav": nav, "drawdown": dd}
+    if signals is not None:
+        for asset in ASSETS:
+            if asset in set(signals.asset):
+                figures[asset] = signal_panel(asset, signals, events, active)
+    figures["composition"] = composition(active)
+    if events is not None:
+        figures.update(rebalance=rebalance_chart(rebalances), timeline=timeline(events))
+    if benchmark:
+        figures["relative"] = relative_performance(active, benchmark)
     targets = " · ".join(f"{label(s)} {pl_number(100*float(active.weekly.iloc[0]['target_'+s]), 0)}%"
                          for s in SLEEVES if active.weekly.iloc[0]["target_"+s] != 0)
-    validation = summary["validation"]
-    benchmark_info = ""
+    if active.summary.get("optimization_mode") == "walk-forward":
+        targets = "Walk-forward · zmienne wagi docelowe według zapisów tygodniowych"
+    elif entry and entry["dynamic"]:
+        targets = "Zmienne wagi docelowe według zapisów tygodniowych"
+    validation = summary["validation"] if summary else {}
+    benchmark_info = "Portfel pasywny." if passive else "Brak zgodnego portfela pasywnego do porównania."
     if benchmark:
-        benchmark_info = (f"<small>Pasywny po rozliczeniu: {pl_number(benchmark.terminal['after_tax_terminal_wealth'])} PLN</small>")
-    unknown = validation["unknown_reasons"]
-    reasons = list(dict.fromkeys([*CATEGORIES, *events.reason]))
+        benchmark_info = f"Pasywny po rozliczeniu: {pl_number(benchmark.terminal['after_tax_terminal_wealth'])} PLN"
+    comparison = ""
+    if benchmark:
+        stats = comparison_stats(active.summary, benchmark.summary)
+        comparison = comparison_table(stats, benchmark.summary["run_name"], weekly=True)
+    elif metrics_reference:
+        benchmark_info = "Dostępne porównanie metryk zbiorczych."
+        stats = comparison_stats(active.summary, metrics_reference["metrics"])
+        comparison = comparison_table(stats, metrics_reference["name"], weekly=False)
+    unknown = validation.get("unknown_reasons", [])
     categories = {}
-    for reason in reasons:
-        title, _, glyph, color, visible = category(reason)
-        categories[reason] = dict(title=title, glyph=glyph, color=color, visible=visible,
-                                  count=summary["event_counts"]["by_reason"].get(reason, 0))
+    if events is not None:
+        for reason in dict.fromkeys([*CATEGORIES, *events.reason]):
+            title, _, glyph, color, visible = category(reason)
+            categories[reason] = dict(title=title, glyph=glyph, color=color, visible=visible,
+                                      count=summary["event_counts"]["by_reason"].get(reason, 0))
     payload = {"range": [min(starts), max(ends)], "lastPortfolioWeek": weeks.max(),
                "categories": categories, "isA10": "a10_reference" in validation,
                "figures": {k: json.loads(fig.to_json()) for k, fig in figures.items()},
-               "events": json.loads(events.to_json(orient="records"))}
+               "events": json.loads(events.to_json(orient="records")) if events is not None else []}
+    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
+    library = '<script>' + get_plotlyjs() + '</script>' if not entry else '<script src="../assets/plotly.js"></script>'
+    navigation = ""
+    if entry:
+        encoded = base64.b64encode(gzip.compress(encoded.encode(), mtime=0)).decode()
+        navigation = ('<section class="switcher" id="switcher" data-run="' + entry["id"] + '">'
+                      '<a href="../index.html">Powrót do wszystkich strategii</a><div class="toolbar">'
+                      '<label>Strategia<select id="strategy"></select></label>'
+                      '<label>Scenariusz<select id="scenario"></select></label>'
+                      '<label>Okres historyczny<select id="period"></select></label>'
+                      '<label>Zapis źródłowy<select id="variant"></select></label></div></section>')
     slots = {
-        "NAME": "Portfel A10" if validation.get("a10_reference") else escape(active.summary["run_name"]),
+        "NAME": escape(entry["curated"] or entry["name"]) if entry else ("Portfel A10" if validation.get("a10_reference") else escape(active.summary["run_name"])),
         "TARGETS": targets, "DATES": f"{weeks.min()} — {weeks.max()}",
         "WEEKS": str(len(weeks)), "NAV": pl_number(active.weekly.nav_end.iloc[-1]),
-        "TERMINAL": pl_number(active.terminal["after_tax_terminal_wealth"]), "BENCHMARK": benchmark_info,
-        "TRADES": str(summary["event_counts"]["weekly_transactions"]), "TERMINAL_COUNT": str(summary["event_counts"]["terminal_transactions"]),
-        "CARDS": rebalance_cards(rebalances), "PLOTLY": get_plotlyjs(),
-        "SCRIPT": (HERE / "dashboard.js").read_text(encoding="utf-8"),
-        "PAYLOAD": json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c"),
+        "TERMINAL": pl_number(active.terminal["after_tax_terminal_wealth"]), "BENCHMARK": "<small>" + benchmark_info + "</small>",
+        "TRADES": active.summary["trade_count"], "TERMINAL_COUNT": active.summary["terminal_trade_count"],
+        "COMPARISON": comparison,
+        "EXECUTIONS": ("Symbole grupują wykonania według tygodnia i powodu." if events is not None else
+                       "Zachowano ścieżkę tygodniową. Brak pełnych dzienników sygnałów i transakcji."),
+        "CARDS": rebalance_cards(rebalances) if rebalances is not None else "", "LIBRARY": library,
+        "NAVIGATION": navigation, "SCRIPT_POLICY": "'self' " if entry else "",
+        "RUNTIME": ('<script src="../assets/registry.js"></script><script src="../assets/navigation.js"></script>'
+                    if entry else "<script>" + (HERE / "dashboard.js").read_text(encoding="utf-8") + "</script>"),
+        "PAYLOAD": encoded,
         "UNKNOWN": "<p>Nieznane powody transakcji: " + escape(", ".join(unknown)) + "</p>" if unknown else "",
-        **{asset.upper(): signal_caption(active, asset) for asset in ASSETS},
+        **{asset.upper(): (signal_caption(active, asset) if asset in figures else "") for asset in ASSETS},
     }
     template = (HERE / "dashboard_template.html").read_text(encoding="utf-8")
-    return re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: slots[m[1]], template)
+    sections = {*figures, *(["events"] if events is not None else [])}
+    template = re.sub(r"<!-- IF (\w+) -->(.*?)<!-- END \1 -->",
+                      lambda m: m[2] if m[1] in sections else "", template, flags=re.S)
+    return nav, re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: slots[m[1]], template)
 
 
 def generate(run_dir, benchmark_dir, output_dir, inception=True, png=False):
@@ -92,11 +180,20 @@ def generate(run_dir, benchmark_dir, output_dir, inception=True, png=False):
     for path in [run_dir, benchmark_dir]:
         if path and output_dir.is_relative_to(Path(path).resolve()):
             raise ValueError(f"Output directory overlaps source run: {path}")
+    if benchmark_dir:
+        from research_inventory import directory_records, match_benchmarks
+        pair = []
+        for directory in (run_dir, benchmark_dir):
+            path = Path(directory).resolve()
+            record = next((r for r in directory_records(path.parent, path) if r["file"] == "summary.csv"), None)
+            if record is None:
+                raise ValueError(f"Missing summary.csv in {path}")
+            pair.append(record)
+        match_benchmarks(pair)
+        if pair[0]["benchmark"] != pair[1]["id"] or pair[1]["detail"] == "summary":
+            raise ValueError("Incompatible passive benchmark or missing evidence for a weekly comparison")
     active, benchmark, signals, events, rebalances, summary = analyze(run_dir, benchmark_dir)
-    nav, dd = performance(active, benchmark, events, inception)
-    figures = {"nav": nav, "drawdown": dd, **{a: signal_panel(a, signals, events, active) for a in ASSETS},
-               "composition": composition(active), "rebalance": rebalance_chart(rebalances), "timeline": timeline(events)}
-    html = dashboard(active, benchmark, signals, events, rebalances, summary, inception, figures)
+    nav, html = render_dashboard(active, benchmark, signals, events, rebalances, summary, inception)
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "dashboard.html").write_text(html, encoding="utf-8")
     events.to_csv(output_dir / "transaction_events.csv", index=False)

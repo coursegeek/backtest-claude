@@ -4,7 +4,7 @@ const el = id => document.getElementById(id);
 const report = JSON.parse(el("analysis").textContent);
 const plots = Object.keys(report.figures).map(el);
 const panels = [...document.querySelectorAll("details.panel")];
-const scaledPlots = new Set(["nav", "drawdown", "stocks", "btc", "gold"]);
+const scaledPlots = new Set(["nav", "drawdown", "relative", "stocks", "btc", "gold"]);
 const enabled = new Map(Object.entries(report.categories).map(([key, cat]) => [key, cat.visible]));
 const format = new Intl.NumberFormat("pl-PL", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const names = {stocks:"Akcje", gold:"Złoto", btc:"BTC", sell:"Sprzedaż", buy:"Kupno", weekly:"Tygodniowa", terminal:"Końcowa"};
@@ -187,7 +187,7 @@ async function renderViews() {
     do {
       pending = false;
       for (const plot of plots) {
-        if (plot.closest("details").open) await draw(plot);
+        if (plot.getClientRects().length && !plot.closest("details:not([open])")) await draw(plot);
       }
     } while (pending);
     document.documentElement.dataset.ready = "true";
@@ -252,10 +252,12 @@ function setupControls() {
     el("categories").append(label);
     box.onchange = () => { enabled.set(reason, box.checked); refresh(); };
   }
-  for (const id of ["autoY", "navScale", "btcScale"]) el(id).onchange = refresh;
+  for (const id of ["autoY", "navScale", "btcScale"]) if (el(id)) el(id).onchange = refresh;
   el("cursorEnabled").onchange = () => setCursor(null);
   for (const panel of panels) panel.ontoggle = () => { setCursor(null); refresh(); };
+  if (el("comparison")) el("comparison").ontoggle = refresh;
   for (const link of document.querySelectorAll("nav a")) {
+    if (!document.querySelector(link.hash)) { link.remove(); continue; }
     link.onclick = () => { const panel = document.querySelector(link.hash); if (panel.matches("details")) panel.open = true; };
   }
   for (const [id, open] of [["expandAll", true], ["collapseAll", false]]) {
@@ -339,7 +341,8 @@ function setupTable() {
   renderTable();
 }
 
-setupTable();
+if (el("rejestr")) setupTable();
 setupPeriods();
 setupControls();
-setRange(report.range, el("resetRange"));
+const initialRange = el("switcher") ? setupNavigation(report, () => sharedRange) : null;
+setRange(initialRange || report.range, initialRange ? null : el("resetRange"));

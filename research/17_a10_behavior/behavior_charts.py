@@ -22,6 +22,8 @@ CATEGORIES = {
 
 
 def category(reason):
+    if reason == "walk_forward_rebalance":
+        return ("Zmiana wag walk-forward", "diamond-open", "◇", "#76549e", True)
     return CATEGORIES.get(reason, (reason, "hexagon", "⬢", "#555555", True))
 
 
@@ -95,14 +97,14 @@ def nav_trades(nav, weekly, events):
                       yaxis="y2" if mixed_week else "y")
 
 
-def performance(active, benchmark, events, inception):
+def performance(active, benchmark, events, inception, primary_label="Aktywny"):
     nav, dd = figure("NAV · PLN"), figure("Obsunięcie", 245)
     # Include coincident executions even when the NAV line wins the closest-point hit test.
     nav.update_layout(hovermode="x")
     dd.update_yaxes(tickformat=".0%")
-    series = [(active, "Aktywny", TEAL)]
+    series = [(active, primary_label, "#a94e22" if primary_label == "Pasywny" else TEAL)]
     if benchmark:
-        series.append((benchmark, "Pasywny", "#646e87"))
+        series.append((benchmark, "Pasywny", "#a94e22"))
     for p, name, color in series:
         dates = p.weekly.week_key.tolist()
         values = p.weekly.nav_end.tolist()
@@ -112,16 +114,16 @@ def performance(active, benchmark, events, inception):
             dates.insert(0, p.summary["inception_date"])
             values.insert(0, initial)
             drawdown.insert(0, 0)
-        dash = "solid" if p is active else "dash"
-        line(nav, dates, values, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:,.2f} PLN", dash)
-        line(dd, dates, drawdown, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:.2%}", dash)
+        line(nav, dates, values, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:,.2f} PLN")
+        line(dd, dates, drawdown, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:.2%}")
         terminal_hover = f"{name} · {p.terminal['last_week']}<br>Po rozliczeniu: {pl_number(p.terminal['after_tax_terminal_wealth'])} PLN"
-        if p is active:
+        if p is active and events is not None:
             for row in events[events.phase == "terminal"].itertuples():
                 terminal_hover += "<br>" + trade_text(row)
         markers(nav, [p.terminal["last_week"]], [p.terminal["after_tax_terminal_wealth"]],
                 [terminal_hover], name + " · po rozliczeniu", "star", color)
-    nav_trades(nav, active.weekly, events)
+    if events is not None:
+        nav_trades(nav, active.weekly, events)
     return nav, dd
 
 
@@ -169,6 +171,8 @@ def composition(portfolio):
     fig = figure("Udział w NAV", 390)
     weekly = portfolio.weekly
     for comp in COMPONENTS:
+        if f"exposure_{comp}" not in weekly:
+            continue
         fig.add_scatter(x=weekly.week_key.tolist(), y=weekly[f"exposure_{comp}"].tolist(), stackgroup="market",
                         name=label(comp), mode="lines", line=dict(width=.4, color=COLORS[comp]), fillcolor=COLORS[comp],
                         hovertemplate=label(comp) + " · %{x|%Y-%m-%d}<br>%{y:.2%}<extra></extra>")
@@ -199,4 +203,14 @@ def timeline(events):
     for reason, rows in events.groupby("reason", sort=False):
         trade_markers(fig, reason, rows.execution_week, rows.asset.map({"stocks": 2, "gold": 1, "btc": 0}),
                       ([row] for row in rows.itertuples()))
+    return fig
+
+
+def relative_performance(active, benchmark):
+    nav = active.weekly.set_index("week_key").nav_end
+    passive = benchmark.weekly.set_index("week_key").nav_end
+    nav, passive = nav.align(passive, join="inner")
+    fig = figure("Przewaga NAV · %", 270)
+    line(fig, nav.index, 100 * (nav / passive - 1), "Względem pasywnego", TEAL,
+         "%{x|%Y-%m-%d}<br>%{y:.2f}%")
     return fig

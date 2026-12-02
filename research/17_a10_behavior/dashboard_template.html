@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{SCRIPT_POLICY}}'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{{NAME}} · Zachowanie portfela</title>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f3f5f2;color:#233a45;font:15px/1.5 system-ui,sans-serif}
@@ -44,17 +44,19 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 #totals span{font-variant-numeric:tabular-nums}#categories small{font-variant-numeric:tabular-nums}
 @media(max-width:680px){.controls{padding:14px}.controls h2{font-size:23px}.settings{align-items:flex-start;flex-direction:column}.subhead{gap:4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.relative-chart{position:relative;width:100%}.comparison{margin-top:12px}.comparison table{margin:12px 0}.comparison th:first-child{text-align:left}.switcher select{max-width:100%}.switcher label{display:grid;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.switcher a{font-weight:600;color:#14685d}
 </style>
-<script>{{PLOTLY}}</script>
+{{LIBRARY}}
 </head>
 <body>
 <header><div class="intro"><div><h1>{{NAME}}</h1><p>Zachowanie portfela · {{TARGETS}}</p></div><div class="statline"><strong>{{DATES}}</strong>{{WEEKS}} tygodni obserwacji</div></div></header>
 <nav aria-label="Sekcje raportu"><div><a href="#wynik">Wynik</a><a href="#sygnaly">Sygnały</a><a href="#sklad">Skład</a><a href="#korekty">Korekty wag</a><a href="#os">Oś transakcji</a><a href="#rejestr">Rejestr</a></div></nav>
 <main>
+{{NAVIGATION}}
 <div class="metrics">
 <div class="metric"><span>Ostatni tygodniowy NAV</span><strong>{{NAV}}</strong><small>PLN · przed rozliczeniem</small></div>
 <div class="metric"><span>Majątek po podatku</span><strong>{{TERMINAL}}</strong><small>PLN · po rozliczeniu końcowym</small></div>
-<div class="metric"><span>Transakcje aktywnego portfela</span><strong>{{TRADES}}</strong><small>w ścieżce tygodniowej · {{TERMINAL_COUNT}} w rozliczeniu</small></div></div>
+<div class="metric"><span>Transakcje portfela</span><strong>{{TRADES}}</strong><small>w ścieżce tygodniowej · {{TERMINAL_COUNT}} w rozliczeniu</small></div></div>
 <p id="renderError" role="alert" hidden></p>
 <section class="controls" aria-label="Ustawienia wykresów">
 <h2>Zakres wykresów</h2>
@@ -66,31 +68,33 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 <details id="history" hidden><summary>Okresy historyczne A10</summary><div class="toolbar" id="historyButtons"></div></details>
 <div class="toolbar settings"><label><input id="autoY" type="checkbox" checked> Automatyczne skalowanie osi Y</label>
 <label><input id="cursorEnabled" type="checkbox" checked> Wspólny kursor</label></div>
+<!-- IF events -->
 <fieldset><legend>Transakcje na wykresach</legend><div class="toolbar" id="categories"></div></fieldset>
 <div class="symbols"><span><b>○</b> Potwierdzenie sygnału</span><span><b>★</b> Majątek po rozliczeniu</span>
 <span><i class="key on"></i> RISK_ON</span><span><i class="key off"></i> RISK_OFF</span></div>
+<!-- END events -->
 </section>
 <div class="toolbar panel-actions"><button id="expandAll">Rozwiń wszystkie</button><button id="collapseAll">Zwiń wszystkie</button></div>
 <details class="panel" id="wynik" open><summary>Wartość portfela</summary>
-<div class="subhead"><p>Linie pokazują tygodniowy NAV. Symbole na ścieżce aktywnej grupują wykonania według tygodnia i powodu.</p>
+<div class="subhead"><p>Linie pokazują tygodniowy NAV. {{EXECUTIONS}}</p>
 <label class="scale">Skala NAV <select id="navScale"><option value="linear">Skala liniowa</option><option value="log">Skala logarytmiczna</option></select></label></div>{{BENCHMARK}}
-<div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div></details>
-<details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p>{{STOCKS}}</p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details>
-<details class="panel" id="btcPanel" open><summary>Sygnały BTC</summary>
+<div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div>{{COMPARISON}}</details>
+<!-- IF stocks --><details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p>{{STOCKS}}</p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details><!-- END stocks -->
+<!-- IF btc --><details class="panel" id="btcPanel" open><summary>Sygnały BTC</summary>
 <div class="subhead"><p>{{BTC}}</p><label class="scale">Skala ceny <select id="btcScale"><option value="log">Skala logarytmiczna</option><option value="linear">Skala liniowa</option></select></label></div>
-<p>Niedzielne zamknięcie BTC jest pokazane w dniu dostępności. Piątkowy klucz tygodnia widnieje w szczegółach punktu. Cena na linii pochodzi z szeregu sygnałowego.</p><div class="chart" id="btc"></div></details>
-<details class="panel" id="goldPanel"><summary>Sygnały i transakcje złota</summary><p>{{GOLD}}</p><div class="chart" id="gold"></div></details>
+<p>Niedzielne zamknięcie BTC jest pokazane w dniu dostępności. Piątkowy klucz tygodnia widnieje w szczegółach punktu. Cena na linii pochodzi z szeregu sygnałowego.</p><div class="chart" id="btc"></div></details><!-- END btc -->
+<!-- IF gold --><details class="panel" id="goldPanel"><summary>Sygnały i transakcje złota</summary><p>{{GOLD}}</p><div class="chart" id="gold"></div></details><!-- END gold -->
 <details class="panel" id="sklad" open><summary>Skład portfela</summary><p>Udział każdej pozycji i rezerwy to jej wartość na koniec tygodnia podzielona przez NAV. Kliknij cel w legendzie, aby pokazać wagę strategiczną.</p><div class="chart" id="composition"></div></details>
-<details class="panel" id="korekty"><summary>Korekty wag</summary><p>Odchylenie i wagi dotyczą części portfela. Waga części aktywa obejmuje jego pozycję rynkową i przypisaną rezerwę RF.</p><div class="chart" id="rebalance"></div>
-<div class="cards">{{CARDS}}</div></details>
-<details class="panel" id="os" open><summary>Oś transakcji</summary><p>Wykonane transakcje według aktywa i tygodnia księgowania.</p><div class="chart" id="timeline"></div></details>
-<details class="panel" id="rejestr" open><summary>Rejestr transakcji</summary><p>Kwoty w PLN. Wybierz datę transakcji, aby przybliżyć jej okres na wykresach.</p>{{UNKNOWN}}
+<!-- IF rebalance --><details class="panel" id="korekty"><summary>Korekty wag</summary><p>Odchylenie i wagi dotyczą części portfela. Waga części aktywa obejmuje jego pozycję rynkową i przypisaną rezerwę RF.</p><div class="chart" id="rebalance"></div>
+<div class="cards">{{CARDS}}</div></details><!-- END rebalance -->
+<!-- IF events --><details class="panel" id="os" open><summary>Oś transakcji</summary><p>Wykonane transakcje według aktywa i tygodnia księgowania.</p><div class="chart" id="timeline"></div></details><!-- END events -->
+<!-- IF events --><details class="panel" id="rejestr" open><summary>Rejestr transakcji</summary><p>Kwoty w PLN. Wybierz datę transakcji, aby przybliżyć jej okres na wykresach.</p>{{UNKNOWN}}
 <div class="filters"><label>Od<input type="date" id="from"></label><label>Do<input type="date" id="to"></label>
 <label>Rodzaj<select id="kind"><option value="">Wszystkie</option><option value="strategy">Strategiczne</option><option value="technical">Techniczne</option></select></label>
 <label>Aktywo<select id="asset"></select></label><label>Strona<select id="side"></select></label><label>Powód źródłowy<select id="reason"></select></label>
-<button id="clearFilters">Wyczyść filtry</button></div><div id="count" class="resultcount" aria-live="polite"></div><div id="totals" class="symbols"></div><div class="tablebox"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></details>
+<button id="clearFilters">Wyczyść filtry</button></div><div id="count" class="resultcount" aria-live="polite"></div><div id="totals" class="symbols"></div><div class="tablebox"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></details><!-- END events -->
 <footer>RF — część wolna od ryzyka. Wszystkie daty wykonania odnoszą się do tygodni księgowania transakcji.</footer>
 </main>
 <script type="application/json" id="analysis">{{PAYLOAD}}</script>
-<script>{{SCRIPT}}</script>
+{{RUNTIME}}
 </body></html>

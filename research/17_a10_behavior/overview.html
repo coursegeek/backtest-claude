@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Strategie inwestycyjne · Przegląd badań</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#213e42;font:15px/1.5 system-ui,sans-serif}
+header{background:#183c3c;color:white}header>div,main{max-width:1600px;margin:auto;padding:24px clamp(14px,3vw,48px)}
+header>div{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{font:normal clamp(30px,4vw,48px)/1.15 Georgia,serif;margin:0}h2{font-size:26px}
+header a{color:#d8eae1}section{border:1px solid #d5dfd9;background:white;border-radius:8px;margin-bottom:16px;padding:18px}
+.filters,.heading,.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}.heading{justify-content:space-between;align-items:center;margin-bottom:12px}
+.filters{margin-top:12px}label{font-size:13px;font-weight:600;display:grid;gap:3px}input,select,button{font:inherit;color:inherit;padding:5px 8px;border:1px solid #9db4ae;background:white;border-radius:4px;max-width:100%}input[type=checkbox]{accent-color:#14685d}button,select{cursor:pointer}a{color:#006d61}button:hover,tr[data-id]:hover{background:#eef6f1}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #007766;outline-offset:2px}
+p{margin:6px 0;color:#446062}.tablebox{overflow:auto;max-height:560px;border:1px solid #dae3dd;margin-top:8px}
+table{width:100%;border-collapse:separate;border-spacing:0;font:13px/1.4 system-ui;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 9px;white-space:nowrap;border-bottom:1px solid #e1e9e3}
+thead th{position:sticky;top:0;z-index:2;background:#e6eeea}th button{border:0;background:transparent;padding:2px;font:inherit;font-weight:650}td.name,thead th:nth-child(2),th.group{text-align:left}
+th.group{background:#f2f5f2;color:#435d57;font-weight:600}.name button,.name a{border:0;background:none;color:#006d61;text-decoration:underline;font:inherit;padding:0;text-align:left}.name small{display:block;color:#52686a}
+tr[data-id]{cursor:pointer}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.charts article{min-width:0}h3{font-size:16px;margin:12px 0 0}.plot{height:310px}
+#evidence{scroll-margin:10px}dl{display:grid;grid-template-columns:minmax(8em,max-content) 1fr;gap:4px 14px;font-size:14px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
+#periodFilter,#cohort{max-width:min(100%,36em)}@media(max-width:750px){main{padding:10px}section{padding:12px}.charts{grid-template-columns:1fr}.filters label{max-width:100%}.plot{height:285px}dl{grid-template-columns:1fr}dd{margin-bottom:5px}}
+
+section>label,.filters label{min-width:0;grid-template-columns:minmax(0,1fr)}section>label{max-width:42rem}
+#cohort{width:100%;min-width:0;max-width:100%}summary{cursor:pointer;color:#285850}
+[aria-sort=ascending] button::after{content:" ↑"}[aria-sort=descending] button::after{content:" ↓"}
+</style><script src="assets/plotly.js"></script></head>
+<body><header><div><h1>Strategie inwestycyjne</h1><a href="inventory.json">Inwentarz badań · JSON</a></div></header>
+<main><section><div class="heading"><h2>Wyniki badań</h2><label>Zakres wyników<select id="scope"><option value="curated">Główne strategie</option><option value="all">Wszystkie wyniki</option></select></label></div>
+<details id="filterPanel"><summary>Filtry wyników</summary><div class="filters"><label>Szukaj strategii<input type="search" id="search"></label><label>Eksperyment<select id="experiment"></select></label>
+<label>Rodzina portfela<select id="family"></select></label><label>Okres historyczny<select id="periodFilter"></select></label>
+<label>Scenariusz BTC<select id="scenario"></select></label><label>Strategia<select id="mode"></select></label><label>Alokacja<select id="allocation"></select></label>
+<label>Udział akcji<select id="stocks"></select></label><label>Udział złota<select id="gold"></select></label><label>Udział BTC<select id="btc"></select></label><button id="clear">Wyczyść filtry</button></div></details>
+<p id="count" aria-live="polite"></p><div class="tablebox"><table><thead><tr id="columns"></tr></thead><tbody id="results"></tbody></table></div>
+<p>CAGR, maksymalne obsunięcie, Sharpe i Calmar pochodzą z metryk przed podatkiem. Majątek po rozliczeniu uwzględnia podatek końcowy.</p><p>Sortowanie działa w obrębie grup o zgodnym okresie, źródłach danych, kapitale, kosztach i podatkach. Dla wag zmiennych filtr uwzględnia każdy zapisany cel tygodniowy.</p></section>
+<section id="evidence" hidden><div class="heading"><h2 id="evidenceName"></h2><button id="closeEvidence">Zamknij szczegóły</button></div><p id="reason"></p><dl id="metadata"></dl></section>
+<section><div class="heading"><h2>Porównanie strategii</h2><button id="clearSelection">Wyczyść wybór</button></div>
+<p>Zaznacz strategie w tabeli. Każdy wykres obejmuje jedną grupę porównawczą. Kliknij punkt lub słupek, aby otworzyć wynik.</p>
+<label>Grupa porównawcza<select id="cohort"></select></label><p id="compareCount"></p>
+<div class="charts">
+<article><h3>CAGR a maksymalne obsunięcie</h3><div id="scatter" class="plot"></div></article>
+<article><h3>Wskaźnik Sharpe’a</h3><div id="sharpe" class="plot"></div></article>
+<article><h3>Wskaźnik Calmara</h3><div id="calmar" class="plot"></div></article>
+<article><h3>Majątek po rozliczeniu</h3><div id="wealth" class="plot"></div></article>
+</div></section></main>
+<script type="application/json" id="inventory">{{ROWS}}</script><script src="assets/overview.js"></script></body></html>
