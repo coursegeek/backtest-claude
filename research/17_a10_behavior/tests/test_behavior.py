@@ -230,3 +230,71 @@ def test_empty_event_logs(input_copy, tmp_path):
     assert generated["event_counts"]["weekly_transactions"] == 0
     assert records(out / "rebalance_details.csv") == [] and records(out / "transaction_events.csv") == []
     assert Dashboard(out / "dashboard.html").data["events"] == []
+
+
+def test_category_counts_symbols_and_grouped_hover(result):
+    import re
+
+    _, summary, page = result
+    expected = {"signal_exit": ("triangle-down", True), "signal_reentry": ("triangle-up", True),
+                "band_rebalance": ("diamond", True), "sell_to_pay": ("square", False),
+                "terminal_liquidation": ("x", False)}
+    events = page.data["events"]
+    figures = page.data["figures"]
+    nav = dict(zip(figures["nav"]["data"][0]["x"], figures["nav"]["data"][0]["y"]))
+    for reason, (symbol, visible) in expected.items():
+        group = [r for r in events if r["reason"] == reason]
+        category = page.data["categories"][reason]
+        assert category["count"] == len(group)
+        assert category["visible"] is visible
+        for chart in ("nav", "timeline", "stocks", "gold", "btc"):
+            rows = group if chart in ("nav", "timeline") else [r for r in group if r["asset"] == chart]
+            traces = [t for t in figures[chart]["data"] if t.get("meta", {}).get("reason") == reason]
+            ids = []
+            for trace in traces:
+                assert trace["marker"]["symbol"] == symbol
+                assert trace["marker"]["color"] == category["color"]
+                assert trace["visible"] is visible
+                for week, value, hover in zip(trace["x"], trace["y"], trace["text"]):
+                    matches = re.findall(r"\bT\d{4}\b", hover)
+                    assert matches and week in hover and reason in hover
+                    if chart == "nav":
+                        assert value == nav[week]
+                        assert matches == [r["event_id"] for r in rows if r["execution_week"] == week]
+                    ids.extend(matches)
+            assert sorted(ids) == sorted(r["event_id"] for r in rows)
+    assert summary["event_counts"]["confirmations"] == 28
+    assert summary["validation"]["confirmation_links"] == 19
+    assert page.data["lastPortfolioWeek"] == "2026-07-31"
+    assert page.data["range"][-1] == "2026-08-02"
+    assert figures["composition"]["layout"]["yaxis"]["range"] == [0, 1]
+
+
+def test_mixed_reason_nav_week_uses_distinct_lanes():
+    from behavior_charts import figure, nav_trades
+
+    portfolio, _, _, events, _, _ = analyze(ACTIVE)
+    rows = events.iloc[:2].copy()
+    rows.loc[rows.index[1], ["execution_week", "reason"]] = [rows.execution_week.iloc[0], "sell_to_pay"]
+    fig = figure("NAV")
+    nav_trades(fig, portfolio.weekly, rows)
+    assert len(fig.data) == 2
+    assert all(t.yaxis == "y2" and list(t.x) == [rows.execution_week.iloc[0]] for t in fig.data)
+    assert {t.y[0] for t in fig.data} == {0, 1}
+    assert fig.layout.yaxis.domain[0] > fig.layout.yaxis2.domain[1]
+
+
+def test_regenerated_analytical_exports_match_reference(result):
+    out, summary, _ = result
+    reference = HERE / "outputs"
+    for name in ("transaction_events.csv", "rebalance_details.csv"):
+        pd.testing.assert_frame_equal(pd.read_csv(out / name), pd.read_csv(reference / name),
+                                      check_exact=False, rtol=1e-13, atol=1e-12)
+    baseline = json.loads((reference / "analysis_summary.json").read_text())
+    for role, run in [("active", ACTIVE), ("benchmark", PASSIVE)]:
+        expected = baseline[role]
+        assert Path(expected["path"]).name == run.name
+        expected["path"] = str(run.resolve())
+        # Supported pandas versions can differ in the last bit when reconciling balances.
+        expected["max_nav_identity_error"] = pytest.approx(expected["max_nav_identity_error"], abs=1e-9)
+    assert summary == baseline

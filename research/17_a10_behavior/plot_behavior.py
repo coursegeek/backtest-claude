@@ -10,7 +10,7 @@ import sys
 from plotly.offline import get_plotlyjs
 import yaml
 
-from behavior_charts import (composition, label, performance, pl_number, rebalance_chart,
+from behavior_charts import (CATEGORIES, category, composition, label, performance, pl_number, rebalance_chart,
                              signal_panel, timeline)
 from behavior_data import ASSETS, SLEEVES, analyze
 
@@ -61,7 +61,15 @@ def dashboard(active, benchmark, signals, events, rebalances, summary, inception
     if benchmark:
         benchmark_info = (f"<small>Pasywny po rozliczeniu: {pl_number(benchmark.terminal['after_tax_terminal_wealth'])} PLN</small>")
     unknown = validation["unknown_reasons"]
-    payload = {"range": [min(starts), max(ends)], "figures": {k: json.loads(fig.to_json()) for k, fig in figures.items()},
+    reasons = list(dict.fromkeys([*CATEGORIES, *events.reason]))
+    categories = {}
+    for reason in reasons:
+        title, _, glyph, color, visible = category(reason)
+        categories[reason] = dict(title=title, glyph=glyph, color=color, visible=visible,
+                                  count=summary["event_counts"]["by_reason"].get(reason, 0))
+    payload = {"range": [min(starts), max(ends)], "lastPortfolioWeek": weeks.max(),
+               "categories": categories, "isA10": "a10_reference" in validation,
+               "figures": {k: json.loads(fig.to_json()) for k, fig in figures.items()},
                "events": json.loads(events.to_json(orient="records"))}
     slots = {
         "NAME": "Portfel A10" if validation.get("a10_reference") else escape(active.summary["run_name"]),
@@ -70,6 +78,7 @@ def dashboard(active, benchmark, signals, events, rebalances, summary, inception
         "TERMINAL": pl_number(active.terminal["after_tax_terminal_wealth"]), "BENCHMARK": benchmark_info,
         "TRADES": str(summary["event_counts"]["weekly_transactions"]), "TERMINAL_COUNT": str(summary["event_counts"]["terminal_transactions"]),
         "CARDS": rebalance_cards(rebalances), "PLOTLY": get_plotlyjs(),
+        "SCRIPT": (HERE / "dashboard.js").read_text(encoding="utf-8"),
         "PAYLOAD": json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c"),
         "UNKNOWN": "<p>Nieznane powody transakcji: " + escape(", ".join(unknown)) + "</p>" if unknown else "",
         **{asset.upper(): signal_caption(active, asset) for asset in ASSETS},

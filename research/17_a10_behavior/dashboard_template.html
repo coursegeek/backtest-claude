@@ -30,6 +30,20 @@ th{font-weight:600}th:first-child,td:first-child{text-align:left}thead th{backgr
 .filters label{display:grid;gap:2px}.resultcount{color:#47615f;font-size:13px}.tablebox button{white-space:nowrap;padding:2px 6px}
 tr.selected{background:#def1e9}details.panel[open] summary{margin-bottom:8px}footer{margin-top:16px;color:#526a6b;font-size:13px}
 @media(max-width:680px){header .statline{text-align:left}section,details.panel{padding:13px 8px}.metrics{grid-template-columns:1fr;gap:6px}.metric{padding:10px 14px}.metric strong{display:inline-block;margin-right:8px}.toolbar strong{width:100%}nav>div{gap:16px}}
+
+.controls h2{font-size:25px;margin-bottom:12px}.toolbar{background:transparent;padding:4px 0;gap:7px 12px}
+.controls details{margin:8px 0;color:#34534d}.controls details summary{width:fit-content}
+.settings,fieldset{margin-top:12px}.settings label,#categories label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+input[type=checkbox]{accent-color:#14685d;width:16px;height:16px}.controls fieldset{border:0;border-top:1px solid #d5ddda;padding:6px 0 0;min-width:0}
+fieldset legend{font-weight:600;padding:0 10px 0 0}.symbols{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:#40565c;margin-top:8px}
+.symbols b,#categories b{font-size:16px}.key{margin:0}.panel-actions{justify-content:flex-end}
+.chart{position:relative}.shared-cursor{position:absolute;border-left:1px dashed #314d54;pointer-events:none;z-index:3}
+.shared-cursor span{position:absolute;top:0;left:2px;background:#233e44;color:white;padding:2px 4px;border-radius:3px;font:11px/1.35 system-ui;white-space:nowrap}
+.shared-cursor.at-right span{left:auto;right:2px}
+tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-pressed=true]{background:#285851;color:white}
+#totals span{font-variant-numeric:tabular-nums}#categories small{font-variant-numeric:tabular-nums}
+@media(max-width:680px){.controls{padding:14px}.controls h2{font-size:23px}.settings{align-items:flex-start;flex-direction:column}.subhead{gap:4px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script>{{PLOTLY}}</script>
 </head>
@@ -41,119 +55,42 @@ tr.selected{background:#def1e9}details.panel[open] summary{margin-bottom:8px}foo
 <div class="metric"><span>Ostatni tygodniowy NAV</span><strong>{{NAV}}</strong><small>PLN · przed rozliczeniem</small></div>
 <div class="metric"><span>Majątek po podatku</span><strong>{{TERMINAL}}</strong><small>PLN · po rozliczeniu końcowym</small></div>
 <div class="metric"><span>Transakcje aktywnego portfela</span><strong>{{TRADES}}</strong><small>w ścieżce tygodniowej · {{TERMINAL_COUNT}} w rozliczeniu</small></div></div>
-<div class="toolbar"><strong>Zakres wykresów</strong><label>Od <input type="date" id="chartFrom"></label><label>Do <input type="date" id="chartTo"></label>
-<button id="applyRange">Zastosuj</button><button id="resetRange">Pełny okres</button></div>
-<section id="wynik"><h2>Wartość portfela</h2><p>Gwiazdki oznaczają majątek po rozliczeniu końcowym. Punkty na ścieżce aktywnej pokazują transakcje wykonane w danym tygodniu.</p>{{BENCHMARK}}
-<div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div></section>
-<div id="sygnaly" class="guide">Tło pokazuje stan obowiązujący w tygodniu: <i class="key on"></i>RISK_ON <i class="key off"></i>RISK_OFF.
-Kółka oznaczają potwierdzenia na dzień dostępności danych. Dolny pas pokazuje rzeczywiste transakcje według strony i tygodnia wykonania.</div>
-<section><h2>Sygnały akcji</h2><p>{{STOCKS}}</p><div class="chart" id="stocks"></div></section>
-<section><div class="subhead"><h2>Sygnały BTC</h2><label class="scale">Skala ceny <select id="btcScale"><option value="log">Logarytmiczna</option><option value="linear">Liniowa</option></select></label></div>
-<p>{{BTC}}<br>Niedzielne zamknięcie BTC jest pokazane w dniu dostępności. Piątkowy klucz tygodnia widnieje w szczegółach punktu. Cena na linii pochodzi z szeregu sygnałowego.</p><div class="chart" id="btc"></div></section>
+<p id="renderError" role="alert" hidden></p>
+<section class="controls" aria-label="Ustawienia wykresów">
+<h2>Zakres wykresów</h2>
+<div class="toolbar"><button id="resetRange">Pełny okres</button>
+<label>Rok <select id="year"><option value="">Wybierz rok</option></select></label>
+<button data-years="1">Ostatni rok</button><button data-years="3">Ostatnie 3 lata</button><button data-years="5">Ostatnie 5 lat</button></div>
+<div class="toolbar"><label>Od <input type="date" id="chartFrom"></label><label>Do <input type="date" id="chartTo"></label>
+<button id="applyRange">Zastosuj</button></div>
+<details id="history" hidden><summary>Okresy historyczne A10</summary><div class="toolbar" id="historyButtons"></div></details>
+<div class="toolbar settings"><label><input id="autoY" type="checkbox" checked> Automatyczne skalowanie osi Y</label>
+<label><input id="cursorEnabled" type="checkbox" checked> Wspólny kursor</label></div>
+<fieldset><legend>Transakcje na wykresach</legend><div class="toolbar" id="categories"></div></fieldset>
+<div class="symbols"><span><b>○</b> Potwierdzenie sygnału</span><span><b>★</b> Majątek po rozliczeniu</span>
+<span><i class="key on"></i> RISK_ON</span><span><i class="key off"></i> RISK_OFF</span></div>
+</section>
+<div class="toolbar panel-actions"><button id="expandAll">Rozwiń wszystkie</button><button id="collapseAll">Zwiń wszystkie</button></div>
+<details class="panel" id="wynik" open><summary>Wartość portfela</summary>
+<div class="subhead"><p>Linie pokazują tygodniowy NAV. Symbole na ścieżce aktywnej grupują wykonania według tygodnia i powodu.</p>
+<label class="scale">Skala NAV <select id="navScale"><option value="linear">Skala liniowa</option><option value="log">Skala logarytmiczna</option></select></label></div>{{BENCHMARK}}
+<div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div></details>
+<details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p>{{STOCKS}}</p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details>
+<details class="panel" id="btcPanel" open><summary>Sygnały BTC</summary>
+<div class="subhead"><p>{{BTC}}</p><label class="scale">Skala ceny <select id="btcScale"><option value="log">Skala logarytmiczna</option><option value="linear">Skala liniowa</option></select></label></div>
+<p>Niedzielne zamknięcie BTC jest pokazane w dniu dostępności. Piątkowy klucz tygodnia widnieje w szczegółach punktu. Cena na linii pochodzi z szeregu sygnałowego.</p><div class="chart" id="btc"></div></details>
 <details class="panel" id="goldPanel"><summary>Sygnały i transakcje złota</summary><p>{{GOLD}}</p><div class="chart" id="gold"></div></details>
-<section id="sklad"><h2>Skład portfela</h2><p>Udział każdej pozycji i rezerwy to jej wartość na koniec tygodnia podzielona przez NAV. Kliknij cel w legendzie, aby pokazać wagę strategiczną.</p><div class="chart" id="composition"></div></section>
-<section id="korekty"><h2>Korekty wag</h2><p>Odchylenie i wagi dotyczą części portfela. Waga części aktywa obejmuje jego pozycję rynkową i przypisaną rezerwę RF.</p><div class="chart" id="rebalance"></div>
-<div class="cards">{{CARDS}}</div></section>
-<section id="os"><h2>Oś transakcji</h2><p>Trójkąty oznaczają decyzje sygnałowe, romby korekty wag, kwadraty finansowanie płatności, a krzyżyki likwidację końcową.</p><div class="chart" id="timeline"></div></section>
-<section id="rejestr"><h2>Rejestr transakcji</h2><p>Kwoty w PLN. Wybierz datę transakcji, aby przybliżyć jej okres na wykresach.</p>{{UNKNOWN}}
+<details class="panel" id="sklad" open><summary>Skład portfela</summary><p>Udział każdej pozycji i rezerwy to jej wartość na koniec tygodnia podzielona przez NAV. Kliknij cel w legendzie, aby pokazać wagę strategiczną.</p><div class="chart" id="composition"></div></details>
+<details class="panel" id="korekty"><summary>Korekty wag</summary><p>Odchylenie i wagi dotyczą części portfela. Waga części aktywa obejmuje jego pozycję rynkową i przypisaną rezerwę RF.</p><div class="chart" id="rebalance"></div>
+<div class="cards">{{CARDS}}</div></details>
+<details class="panel" id="os" open><summary>Oś transakcji</summary><p>Wykonane transakcje według aktywa i tygodnia księgowania.</p><div class="chart" id="timeline"></div></details>
+<details class="panel" id="rejestr" open><summary>Rejestr transakcji</summary><p>Kwoty w PLN. Wybierz datę transakcji, aby przybliżyć jej okres na wykresach.</p>{{UNKNOWN}}
 <div class="filters"><label>Od<input type="date" id="from"></label><label>Do<input type="date" id="to"></label>
+<label>Rodzaj<select id="kind"><option value="">Wszystkie</option><option value="strategy">Strategiczne</option><option value="technical">Techniczne</option></select></label>
 <label>Aktywo<select id="asset"></select></label><label>Strona<select id="side"></select></label><label>Powód źródłowy<select id="reason"></select></label>
-<button id="clearFilters">Wyczyść filtry</button></div><div id="count" class="resultcount" aria-live="polite"></div><div class="tablebox"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></section>
+<button id="clearFilters">Wyczyść filtry</button></div><div id="count" class="resultcount" aria-live="polite"></div><div id="totals" class="symbols"></div><div class="tablebox"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></details>
 <footer>RF — część wolna od ryzyka. Wszystkie daty wykonania odnoszą się do tygodni księgowania transakcji.</footer>
 </main>
 <script type="application/json" id="analysis">{{PAYLOAD}}</script>
-<script>
-"use strict";
-const report = JSON.parse(document.getElementById("analysis").textContent);
-const el = id => document.getElementById(id);
-const plots = Object.keys(report.figures).map(el);
-const format = new Intl.NumberFormat("pl-PL",{minimumFractionDigits:2,maximumFractionDigits:2});
-const names = {stocks:"Akcje",gold:"Złoto",btc:"BTC",sell:"Sprzedaż",buy:"Kupno",weekly:"Tygodniowa",terminal:"Końcowa"};
-const titles = [
- ["week_key","Data"],["asset","Aktywo"],["side","Strona"],["reason","Powód źródłowy"],["phase","Faza"],
- ["gross_traded_value","Wartość brutto"],["transaction_cost","Prowizja"],["slippage","Poślizg"],["confirm_week","Tydz. potwierdzenia"],
- ["signal_available_at","Dostępność sygnału"],["execution_week","Tydz. wykonania"],["asset_value_before","Pozycja przed"],
- ["asset_value_after","Pozycja po"],["reserve_before","Rezerwa przed"],["reserve_after","Rezerwa po"],["realized_gain","Zrealizowany zysk"]];
-const amounts = new Set(["gross_traded_value","transaction_cost","slippage","asset_value_before","asset_value_after","reserve_before","reserve_after","realized_gain"]);
-let sharedRange = report.range.slice();
-function showDates() {
- el("chartFrom").value = sharedRange[0].slice(0,10);
- el("chartTo").value = sharedRange[1].slice(0,10);
-}
-function rangeMillis(x) { return Date.parse(String(x).replace(" ","T").replace(/^(\d{4}-\d\d-\d\dT[\d:.]+)$/,"$1Z")); }
-function setRange(range, source) {
- if (!range || !(rangeMillis(range[0]) < rangeMillis(range[1]))) return;
- sharedRange = range.slice();
- showDates();
- for (const plot of plots) {
-   if (plot !== source && plot._fullLayout) {
-     const current = plot._fullLayout.xaxis.range;
-     if (current.some((v,i) => rangeMillis(v) !== rangeMillis(range[i]))) Plotly.relayout(plot,{"xaxis.range":range.slice()});
-   }
- }
-}
-function sync(plot, event) {
- if(event["xaxis.autorange"]) { setRange(report.range); return; }
- const r = event["xaxis.range"] || (event["xaxis.range[0]"] && [event["xaxis.range[0]"],event["xaxis.range[1]"]]);
- if(r && r.some((v,i) => rangeMillis(v) !== rangeMillis(sharedRange[i]))) setRange(r,plot);
-}
-function focusWeek(date,button) {
- const base = Date.parse(date), span=28*86400000;
- setRange([new Date(base-span).toISOString().slice(0,10),new Date(base+span).toISOString().slice(0,10)]);
- document.querySelectorAll("tr.selected").forEach(row=>row.classList.remove("selected"));
- button.closest("tr").classList.add("selected");
- el("wynik").scrollIntoView();
-}
-function renderTable() {
- const rows = report.events.filter(t=>
-   (!el("from").value || t.execution_week >= el("from").value) && (!el("to").value || t.execution_week <= el("to").value) &&
-   ["asset","side","reason"].every(key=>!el(key).value || t[key]===el(key).value));
- el("count").textContent = "Widoczne transakcje: "+rows.length+" / "+report.events.length;
- el("body").replaceChildren();
- for(const trade of rows) {
-   const row = el("body").insertRow();
-   for(const [key] of titles) {
-     const cell = row.insertCell(), value = trade[key];
-     if(key==="week_key") {
-       const button = document.createElement("button");
-       button.textContent = value;
-       button.title = "Pokaż okres na wykresach";
-       button.onclick = ()=>focusWeek(trade.execution_week,button);
-       cell.append(button);
-     } else if(value == null || value==="") cell.textContent="—";
-     else if(amounts.has(key)) cell.textContent=format.format(Number(value));
-     else cell.textContent=["asset","side","phase"].includes(key) ? (names[value] || value) : value;
-   }
- }
-}
-async function initialize() {
- const header=el("head").insertRow();
- for(const [,title] of titles) {const th=document.createElement("th"); th.textContent=title; header.append(th);}
- for(const key of ["asset","side","reason"]) {
-   el(key).add(new Option("Wszystkie",""));
-   for(const value of [...new Set(report.events.map(t=>t[key]))].sort()) el(key).add(new Option(key==="reason"?value:(names[value]||value),value));
- }
- for(const key of ["from","to","asset","side","reason"]) el(key).oninput=renderTable;
- el("clearFilters").onclick=()=>{ for(const k of ["from","to","asset","side","reason"]) el(k).value=""; renderTable(); };
- renderTable();
- showDates();
- for(const plot of plots) {
-   const fig=report.figures[plot.id];
-   fig.layout.xaxis.range=sharedRange.slice();
-   await Plotly.newPlot(plot,fig.data,fig.layout,{responsive:true,displayModeBar:false,showLink:false,displaylogo:false,doubleClick:false});
-   plot.on("plotly_relayout",event=>sync(plot,event));
-   plot.on("plotly_doubleclick",()=>setRange(report.range));
- }
- el("goldPanel").ontoggle=()=>{if(el("goldPanel").open) Plotly.Plots.resize(el("gold"));};
- el("btcScale").onchange=()=>Plotly.relayout(el("btc"),{"yaxis.type":el("btcScale").value,"yaxis.autorange":true});
- el("applyRange").onclick=()=>{
-   const a=el("chartFrom"), b=el("chartTo");
-   b.setCustomValidity(!a.value || !b.value || a.value>=b.value?"Wybierz datę końcową późniejszą od początkowej.":"");
-   if(b.reportValidity()) setRange([a.value,b.value]);
- };
- el("resetRange").onclick=()=>setRange(report.range);
- document.documentElement.dataset.ready="true";
-}
-initialize().catch(error=>{ const p=document.createElement("p");p.textContent="Błąd wyświetlania raportu: "+error.message;el("wynik").prepend(p);console.error(error); });
-</script>
+<script>{{SCRIPT}}</script>
 </body></html>

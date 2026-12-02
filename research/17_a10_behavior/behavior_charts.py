@@ -11,10 +11,18 @@ LABEL = {"stocks": "Akcje", "gold": "Złoto", "btc": "BTC", "rf": "RF", "rf_base
          "rf_reserve_btc": "Rezerwa RF BTC", "buy": "Kupno", "sell": "Sprzedaż"}
 INK, TEAL, ORANGE = "#213a50", "#007669", "#ba5931"
 COLORS = dict(zip(COMPONENTS, [INK, "#bb9038", "#ce6947", "#808f98", "#53988c", "#e0c88f", "#e5aa99"]))
-SYMBOLS = {"signal_exit": "triangle-down", "signal_reentry": "triangle-up", "band_rebalance": "diamond",
-           "sell_to_pay": "square", "terminal_liquidation": "x"}
-EVENT_COLORS = {"signal_exit": "#ac4538", "signal_reentry": TEAL, "band_rebalance": "#7766a1",
-                "sell_to_pay": "#96682f", "terminal_liquidation": INK}
+# Plotly and the HTML key share the same symbols, colours and initial visibility.
+CATEGORIES = {
+    "signal_exit": ("Sygnały sprzedaży", "triangle-down", "▼", "#b63c37", True),
+    "signal_reentry": ("Sygnały kupna", "triangle-up", "▲", "#187445", True),
+    "band_rebalance": ("Rebalancing", "diamond", "◆", "#76549e", True),
+    "sell_to_pay": ("Płatności techniczne", "square", "■", "#65717a", False),
+    "terminal_liquidation": ("Likwidacja końcowa", "x", "✖", "#23394d", False),
+}
+
+
+def category(reason):
+    return CATEGORIES.get(reason, (reason, "hexagon", "⬢", "#555555", True))
 
 
 def pl_number(value, decimals=2):
@@ -32,8 +40,8 @@ def figure(ytitle, height=350):
     fig.update_layout(template="none", height=height, margin=dict(l=76, r=26, t=16, b=62),
                       colorway=[TEAL, ORANGE, INK], font=dict(family="Arial, sans-serif", color=INK, size=12),
                       separators=", ", plot_bgcolor="white", paper_bgcolor="white",
-                      legend=dict(orientation="h", y=-.18, x=0, font=dict(size=11)),
-                      xaxis=dict(type="date", tickformat="%Y-%m", showgrid=False, automargin=True),
+                      legend=dict(orientation="h", yref="container", y=0, x=0, font=dict(size=12)),
+                      xaxis=dict(type="date", tickformat="%Y-%m", nticks=6, showgrid=False, automargin=True),
                       yaxis=dict(title=ytitle, gridcolor="#e2e8e8", zeroline=False, automargin=True, fixedrange=True),
                       hoverlabel=dict(align="left"), hovermode="closest", dragmode="zoom")
     return fig
@@ -51,17 +59,46 @@ def markers(fig, x, y, text, name, symbol, color, **kwargs):
 
 
 def trade_text(row):
-    text = (f"<b>{label(row.asset)} · {label(row.side)}</b> · {escape(row.reason)}"
+    text = (f"<b>{label(row.asset)} · {label(row.side)}</b> · {escape(row.reason)} · {row.event_id}"
             f"<br>Wykonanie: {row.execution_week} · {pl_number(row.gross_traded_value)} PLN")
     if pd.notna(row.signal_available_at):
-        text += (f"<br>Tydzień potwierdzenia: {row.confirm_week} · dostępne: {row.signal_available_at}"
+        text += (f"<br>Tydzień potwierdzenia: {row.confirm_week}<br>Dostępne: {row.signal_available_at}"
                  f"<br>Cena sygnałowa: {pl_number(row.signal_price)} · SMA: {pl_number(row.signal_sma)}"
                  f"<br>Progi: {pl_number(row.signal_lower_band)} – {pl_number(row.signal_upper_band)}")
     return text
 
 
+def trade_markers(fig, reason, x, y, groups, **kwargs):
+    _, symbol, _, color, visible = category(reason)
+    markers(fig, x, y, ["<br>".join(trade_text(row) for row in rows) for rows in groups],
+            REASONS.get(reason, ("", reason))[1], symbol, color, visible=visible, showlegend=False,
+            meta={"reason": reason}, **kwargs)
+
+
+def nav_trades(nav, weekly, events):
+    values = weekly.set_index("week_key").nav_end
+    mixed = events.groupby("execution_week").reason.nunique().gt(1)
+    lanes = sorted(events.loc[events.execution_week.isin(mixed[mixed].index), "reason"].unique())
+    if lanes:
+        # A separate categorical strip for mixed weeks leaves both date and NAV intact.
+        height = 22 * len(lanes)
+        fraction = height / (245 + height)
+        nav.update_layout(height=350 + height, yaxis=dict(domain=[fraction + .04, 1]),
+                          yaxis2=dict(domain=[0, fraction], range=[-.5, len(lanes)-.5],
+                                      tickvals=list(range(len(lanes))), ticktext=[category(r)[0] for r in lanes],
+                                      fixedrange=True, showgrid=False, zeroline=False, automargin=True))
+    for (reason, mixed_week), trades in events.groupby(["reason", events.execution_week.map(mixed)]):
+        groups = list(trades.groupby("execution_week"))
+        weeks = [week for week, _ in groups]
+        y = [lanes.index(reason)] * len(weeks) if mixed_week else values.loc[weeks]
+        trade_markers(nav, reason, weeks, y, [g.itertuples() for _, g in groups],
+                      yaxis="y2" if mixed_week else "y")
+
+
 def performance(active, benchmark, events, inception):
     nav, dd = figure("NAV · PLN"), figure("Obsunięcie", 245)
+    # Include coincident executions even when the NAV line wins the closest-point hit test.
+    nav.update_layout(hovermode="x")
     dd.update_yaxes(tickformat=".0%")
     series = [(active, "Aktywny", TEAL)]
     if benchmark:
@@ -75,21 +112,16 @@ def performance(active, benchmark, events, inception):
             dates.insert(0, p.summary["inception_date"])
             values.insert(0, initial)
             drawdown.insert(0, 0)
-        line(nav, dates, values, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:,.2f} PLN")
-        line(dd, dates, drawdown, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:.2%}")
+        dash = "solid" if p is active else "dash"
+        line(nav, dates, values, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:,.2f} PLN", dash)
+        line(dd, dates, drawdown, name, color, name + " · %{x|%Y-%m-%d}<br>%{y:.2%}", dash)
         terminal_hover = f"{name} · {p.terminal['last_week']}<br>Po rozliczeniu: {pl_number(p.terminal['after_tax_terminal_wealth'])} PLN"
         if p is active:
             for row in events[events.phase == "terminal"].itertuples():
                 terminal_hover += "<br>" + trade_text(row)
         markers(nav, [p.terminal["last_week"]], [p.terminal["after_tax_terminal_wealth"]],
                 [terminal_hover], name + " · po rozliczeniu", "star", color)
-    # A single NAV ordinate per week. List every underlying execution in its hover.
-    weekly = events[events.phase == "weekly"]
-    groups = weekly.groupby("execution_week", sort=True)
-    dates = list(groups.groups)
-    markers(nav, dates, active.weekly.set_index("week_key").loc[dates, "nav_end"],
-            ["<br>".join(trade_text(row) for row in group.itertuples()) for _, group in groups],
-            "Transakcje aktywne", "circle", ORANGE)
+    nav_trades(nav, active.weekly, events)
     return nav, dd
 
 
@@ -128,9 +160,8 @@ def signal_panel(asset, signals, events, portfolio):
                      ("<br>".join(trade_text(t) for t in actual.itertuples()) or "Brak transakcji"))
     markers(fig, conf.available_at, conf.price, hover, "Potwierdzenie", "circle-open", INK)
     for reason, group in trades.groupby("reason", sort=False):
-        markers(fig, group.execution_week, group.side.map({"buy": 1, "sell": 0}),
-                [trade_text(t) for t in group.itertuples()], REASONS.get(reason, ("", reason))[1],
-                SYMBOLS.get(reason, "hexagon"), EVENT_COLORS.get(reason, "#555"), yaxis="y2")
+        trade_markers(fig, reason, group.execution_week, group.side.map({"buy": 1, "sell": 0}),
+                      ([row] for row in group.itertuples()), yaxis="y2")
     return fig
 
 
@@ -144,7 +175,7 @@ def composition(portfolio):
     for s in SLEEVES:
         line(fig, weekly.week_key, weekly[f"target_{s}"], f"Cel · {label(s)}", COLORS.get(s, "#555"),
              "Cel strategiczny · " + label(s) + "<br>%{y:.2%}", "dash", visible="legendonly")
-    fig.update_yaxes(tickformat=".0%", range=[0, 1.02])
+    fig.update_yaxes(tickformat=".0%", range=[0, 1])
     return fig
 
 
@@ -155,7 +186,7 @@ def rebalance_chart(rows):
             line(fig, [row.trigger_source_week, row.week_key], [100 * row.max_deviation] * 2,
                  "Termin", "#afa8b8", "%{x|%Y-%m-%d}", showlegend=False)
     for col, name, symbol, color in [("trigger_source_week", "Tydzień wyzwolenia", "circle-open", INK),
-                                     ("week_key", "Wykonanie", "diamond", "#7766a1")]:
+                                     ("week_key", "Wykonanie", "diamond", category("band_rebalance")[3])]:
         markers(fig, rows[col], 100 * rows.max_deviation,
                 [f"{name}: {getattr(r, col)}<br>Odchylenie przy korekcie: {pl_number(100*r.max_deviation)} p.p."
                  for r in rows.itertuples()], name, symbol, color)
@@ -166,7 +197,6 @@ def timeline(events):
     fig = figure("", 290)
     fig.update_yaxes(tickvals=[0, 1, 2], ticktext=["BTC", "Złoto", "Akcje"], range=[-.5, 2.5])
     for reason, rows in events.groupby("reason", sort=False):
-        markers(fig, rows.execution_week, rows.asset.map({"stocks": 2, "gold": 1, "btc": 0}),
-                [trade_text(t) for t in rows.itertuples()], REASONS.get(reason, ("", reason))[1],
-                SYMBOLS.get(reason, "hexagon"), EVENT_COLORS.get(reason, "#555"))
+        trade_markers(fig, reason, rows.execution_week, rows.asset.map({"stocks": 2, "gold": 1, "btc": 0}),
+                      ([row] for row in rows.itertuples()))
     return fig

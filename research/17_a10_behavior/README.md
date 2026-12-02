@@ -1,4 +1,4 @@
-# Research 17 · Portfolio behavior
+# Research 17A · Portfolio behavior dashboard
 
 Open [the A10 dashboard](outputs/dashboard.html) in a browser with JavaScript enabled. The HTML embeds Plotly, its charts and the explorer data. It can be copied to another machine and opened offline.
 
@@ -19,14 +19,24 @@ Omit `--benchmark-dir` to analyze one run. The tool reads completed three-asset 
 
 The initial NAV point uses `summary.csv` fields `inception_date` and `weekly_path_start_nav`. Hide it with `--no-inception`. Drawdown always includes initial NAV when computing the running maximum. To export the performance chart to `overview.png`, install a Kaleido version compatible with the installed Plotly and add `--png`. Kaleido is optional.
 
+For the optional browser regression, install the Python `playwright` package in the test environment. Regenerate the dashboard first, then run `DASHBOARD_CHROMIUM=/usr/bin/chromium python -m pytest -q research/17_a10_behavior/tests`. The two browser cases open the saved HTML directly, with networking offline, at widths of 1366 and 390 pixels. The standalone dashboard needs only a browser. The checked-in A10 exports were regenerated with pandas 2.3.3 and Plotly 6.9.0.
+
+## Dashboard controls
+
+- **Zakres wykresów** sets the calendar window for all eight charts, including collapsed panels. Drag horizontally on a plot, enter two dates and choose *Zastosuj*, or select a calendar year. *Ostatni rok*, *Ostatnie 3 lata* and *Ostatnie 5 lat* end on the final portfolio observation (31 July 2026 for A10). *Pełny okres* or a double-click on a plot restores the full data range, including the final BTC Sunday. Expand *Okresy historyczne A10* for six dated inspection windows.
+- **Automatyczne skalowanie osi Y** fits NAV, drawdown and asset prices to visible observations and series. Click a line in the plot legend to toggle it. Both NAV and BTC have linear and logarithmic scales. Clearing the checkbox uses the full-history vertical range. An empty window uses full-history bounds, and a flat series gets a small margin. Composition stays at 0–100%.
+- **Transakcje na wykresach** controls execution markers on NAV, the asset panels and the timeline. Red ▼ denotes an exit, green ▲ a reentry, purple ◆ a rebalance, gray ■ a payment and dark ✖ a terminal liquidation. The first three are on initially. Counts beside the controls include all trades of that category. Hollow circles mark confirmations, stars mark settled wealth, and the green and peach backgrounds indicate RISK_ON and RISK_OFF.
+- **Wspólny kursor** projects the hovered calendar date onto each expanded chart. The date appears on the line. Moving outside the plotting area clears it.
+- **Rozwiń wszystkie** and **Zwiń wszystkie** open or close all chart panels and the transaction register. Each panel also has its own disclosure control. The gold panel and rebalance details start collapsed.
+
 ## Reading the dashboard
 
-- **Performance.** Weekly NAV comes from each run's own dated series. A star marks after-tax terminal wealth at the last week, outside the return and drawdown paths. Active execution markers list every transaction in the indicated week. The supplied passive run has the same 60/30/10 targets and zero signal sale fractions. It can still trade for rebalancing, payments and liquidation.
+- **Performance.** The solid line shows the active portfolio and the dashed line shows the passive benchmark. Weekly NAV comes from each run's own dated series. A star marks after-tax terminal wealth at the last week, outside the return and drawdown paths. Each execution marker lists every trade sharing its week and reason, with the original code and confirmation evidence. If several reasons occur in one week, separate categorical lanes below NAV retain their common execution date. The supplied passive run has the same 60/30/10 targets and zero signal sale fractions. It can still trade for rebalancing, payments and liquidation.
 - **Signals.** Quotes, moving averages, bands and confirmation markers use `available_at`. Each hover retains the original `week_key`. The last BTC signal observation is available on Sunday 2026-08-02 for the portfolio week ending Friday 2026-07-31. Shading follows `effective_state` from the portfolio week key. The lower strip places booked transactions at their execution week, independently of the price axis. A linked signal quote is an observation used for the decision. Execution prices and intraday timestamps are unavailable in the trade log.
 - **Gold.** Expand the gold section to inspect its nine confirmations. Its zero sale fraction produced no signal trades. The remaining gold transactions can be inspected individually.
 - **Composition.** Each stacked series uses one of the seven `value_*` balances divided by `nav_end`. Click a strategic target in the legend to display it. Sleeve weights before and after a rebalance include the asset's RF reserve. For example, after the March 2026 correction the BTC sleeve target was 10%, with zero BTC market exposure.
 - **Rebalancing.** Trigger and actual execution weeks come from `trigger_source_week` and `week_key`. Each card shows the recorded maximum deviation, sleeve weights, trades, RF transfers, commissions and slippage. Related trades match the execution week, weekly phase and recorded rebalance reason. Related RF transfers match the same week and phase plus that reason or its underscore-prefixed detail.
-- **Explorer.** Date controls above the charts set their shared range. Drag across a chart to zoom, use *Pełny okres* to reset and click legends to toggle series. Table filters act on execution week, asset, side and source reason. Clicking a transaction's date focuses an eight-week window on all charts.
+- **Explorer.** Filter by execution week, asset, side, original reason or strategy/technical classification. Technical trades include payments and liquidation. The register shows the Polish description alongside the original code. Its count, gross turnover, commissions and slippage follow the table filters independently of chart visibility. Clicking a date highlights that trade, opens NAV and centers an eight-week inspection window on its execution week.
 
 ## Sources and exports
 
