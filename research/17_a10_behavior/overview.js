@@ -62,6 +62,7 @@ function inspect(id, scroll=true) {
   const r = byId.get(id);
   if (r.page) { location.assign(basisLink(r.page,basis)); return; }
   inspectedId = id;
+  el("signalAvailability").href="effectiveness.html#"+id;
   el("evidence").hidden = false;
   el("evidenceName").textContent = title(r);
   el("reason").textContent = r.grid_index ?
@@ -241,3 +242,5 @@ el("subtitles").onchange=()=>{
   writeSetting("subtitles",el("subtitles").checked);
 };
 setupGroupControls();setupAxes();drawHeader();applyScope(true);
+
+if(byId.has(location.hash.slice(1))) inspect(location.hash.slice(1));

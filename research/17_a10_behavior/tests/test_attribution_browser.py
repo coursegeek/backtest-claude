@@ -29,8 +29,13 @@ def test_offline_attribution(width,tmp_path):
         page.goto((HERE/"outputs/dashboard.html").as_uri())
         page.get_by_role("link",name="Skuteczność sygnałów · otwórz w eksploratorze").click()
         expect(page.locator("#signal-effectiveness")).to_have_attribute("open","")
-        page.goto((BUNDLE/"index.html").as_uri())
-        page.get_by_role("link",name="Skuteczność sygnałów · A10").click()
+        def open_analysis():
+            page.goto((BUNDLE/"index.html").as_uri())
+            page.get_by_role("link",name="Skuteczność sygnałów",exact=True).click()
+            page.locator('#results a[href="#'+summary["sources"]["SB"]["id"]+'"]').click()
+            page.get_by_role("link",name="Otwórz analizę Shapleya").click()
+
+        open_analysis()
         panel=page.locator("#signal-effectiveness")
         expect(panel).to_have_attribute("open","")
         page.locator("html[data-ready=true]").wait_for()
@@ -75,11 +80,55 @@ def test_offline_attribution(width,tmp_path):
         with page.expect_download() as downloading: export.click()
         with Path(downloading.value.path()).open() as f: assert sum(1 for _ in csv.DictReader(f))==448
         for key,source in summary["sources"].items():
-            page.goto((BUNDLE/"index.html").as_uri())
-            page.get_by_role("link",name="Skuteczność sygnałów · A10").click()
+            open_analysis()
             panel.get_by_role("link",name=key+" · ",exact=False).first.click()
             page.locator("html[data-ready=true]").wait_for()
             assert source["id"] in page.url
-            assert page.locator("#signal-effectiveness").count()==int(key=="SB")
+            assert page.locator("#signal-effectiveness").count()==1
+            assert page.locator("#signalNav").count()==int(key!="P")
+        assert not errors and not external
+        browser.close()
+
+
+@pytest.mark.parametrize("width",[1366,390])
+def test_universal_navigation(width):
+    from playwright.sync_api import sync_playwright,expect
+    catalog=json.loads((BUNDLE/"attribution_availability.json").read_text())
+    main={r["curated"]:r for r in catalog["rows"] if r["curated"]}
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=CHROMIUM,ignore_default_args=["--disable-dev-shm-usage"])
+        page=browser.new_page(viewport={"width":width,"height":850},offline=True)
+        errors=[];external=[]
+        page.on("pageerror",lambda e: errors.append(str(e)))
+        page.on("console",lambda m: errors.append(m.text) if m.type=="error" else None)
+        page.on("request",lambda r:external.append(r.url) if not r.url.startswith("file:") else None)
+        page.goto((BUNDLE/"effectiveness.html").as_uri())
+        page.locator("#status").select_option("complete")
+        page.locator("#n").select_option("1")
+        page.locator("#family").select_option(main["G"]["family"])
+        page.locator("#period").select_option(main["G"]["period"])
+        page.locator("#scenario").select_option(main["G"]["scenario"])
+        page.locator("#allocation_mode").select_option("fixed")
+        page.locator("#search").fill(main["G"]["id"])
+        expect(page.locator("#results tr")).to_have_count(1)
+        page.locator("#results a").click()
+        expect(page.locator("#details")).to_contain_text("BTC · bez alokacji")
+        page.get_by_role("link",name="Otwórz analizę Shapleya").click()
+        page.locator("html[data-ready=true]").wait_for()
+        expect(page.locator("#signalPeriodRows tr")).to_have_count(2)
+        assert page.locator("#signalNav").evaluate("p=>p.data.length")==2
+        page.goto((BUNDLE/main["A05"]["page"]).as_uri())
+        page.get_by_role("link",name="Dostępność wariantów i konfiguracje").click()
+        expect(page.locator("#details")).to_contain_text("Brakujące symulacje")
+        assert main["A05"]["id"] in page.get_by_role("textbox",name="Polecenie generatora").input_value()
+        expect(page.get_by_role("link",name="Otwórz analizę Shapleya")).to_have_count(0)
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        grid=next(r for r in catalog["rows"] if r["grid_index"] and len(r["scalar_candidates"])>1)
+        page.goto((BUNDLE/"index.html").as_uri()+"#"+grid["id"])
+        expect(page.locator("#evidence")).to_be_visible()
+        page.locator("#signalAvailability").click()
+        expect(page.locator("#details")).to_contain_text(grid["id"])
+        expect(page.locator("#details table tbody tr").first).to_be_visible()
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
         assert not errors and not external
         browser.close()

@@ -14,7 +14,7 @@ function updateSignalPeriod(report, range) {
   }
   el("signalPeriodCaption").textContent=dates[first]+" — "+dates[last]+" · liczba tygodni: "+(last-first+1);
   let baseGrowth, baseDrawdown;
-  for (const [i, key] of ["P","S","B","SB"].entries()) {
+  for (const [i, key] of Object.keys(report.attribution.initial_nav).entries()) {
     const nav=traces[i].y, start=first?nav[first-1]:report.attribution.initial_nav[key];
     let peak=start, dd=0;
     for(let j=first;j<=last;j++) {
@@ -43,7 +43,7 @@ function setupSignalAttribution(report) {
     button.onclick=()=>setRange([start,end],button);
     el("signalPeriods").append(button);
   }
-  const scatter=el("signalTradeoff"), keys=["P","S","B","SB"];
+  const scatter=el("signalTradeoff"), keys=Object.keys(report.attribution.initial_nav);
   let drawn=false;
   const resize=new ResizeObserver(()=>{
     if(!scatter.clientWidth) return;

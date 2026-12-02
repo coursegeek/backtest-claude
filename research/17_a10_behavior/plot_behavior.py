@@ -82,7 +82,8 @@ def local_attribution_link(output_dir, active):
     """Optional navigation from a standalone export to its adjacent explorer."""
     for saved in sorted((output_dir / "explorer/attribution").glob("*/attribution_summary.json")):
         try:
-            evidence = json.loads(saved.read_text())["sources"]["SB"]
+            data = json.loads(saved.read_text())
+            evidence = data["sources"][next(reversed(data["sources"]))]
             matches = ((HERE.parent / evidence["source"]).resolve() == active.source.path
                        and evidence["source_files_sha256"]["summary.csv"] == active.source.hashes["summary.csv"]
                        and re.fullmatch(r"[a-f0-9]{24}", evidence["id"]))
@@ -95,7 +96,7 @@ def local_attribution_link(output_dir, active):
 
 
 def render_dashboard(active, benchmark, signals, events, rebalances, summary, inception, entry=None, metrics_reference=None,
-                     attribution=None, standalone_link=""):
+                     attribution=None, standalone_link="", availability=None):
     if entry:
         rules = entry["rules"]
     else:
@@ -164,6 +165,18 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
         attribution_figures, attribution_html = attribution_panel(attribution)
         payload["figures"].update({k: json.loads(fig.to_json()) for k, fig in attribution_figures.items()})
         payload["attribution"] = {k: attribution[0][k] for k in ("initial_nav", "metrics")}
+    if availability and entry:
+        from coalition_catalog import STATUS
+        path = "../effectiveness.html#" + entry["id"]
+        link = f'<p><a href="{path}">Dostępność wariantów i konfiguracje</a></p>'
+        if attribution:
+            attribution_html = attribution_html.replace("<h3>Wpływ", link+"<h3>Wpływ",1)
+        else:
+            verified = ", ".join(availability["available"]) or "—"
+            missing = ", ".join(availability["missing"]) or "—"
+            attribution_html = ('<section class="panel" id="signal-effectiveness"><h2>Skuteczność sygnałów</h2>'
+                                +f'<p>{STATUS[availability["status"]]}</p><p>Potwierdzone: {verified} · Brakuje: {missing}</p>'
+                                +link+'</section>')
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
     library = '<script>' + get_plotlyjs() + '</script>' if not entry else '<script src="../assets/plotly.js"></script>'
     navigation = ""
@@ -182,7 +195,7 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
         "TERMINAL": pl_number(active.terminal["after_tax_terminal_wealth"]), "BENCHMARK": "<small>" + benchmark_info + "</small>",
         "TRADES": active.summary["trade_count"], "TERMINAL_COUNT": active.summary["terminal_trade_count"],
         "COMPARISON": comparison, "ATTRIBUTION": attribution_html, "STANDALONE_LINK": standalone_link,
-        "ATTRIBUTION_LINK": '<a href="#signal-effectiveness">Skuteczność sygnałów</a>' if attribution else "",
+        "ATTRIBUTION_LINK": '<a href="#signal-effectiveness">Skuteczność sygnałów</a>' if attribution_html else "",
         "EXECUTIONS": ("Symbole grupują wykonania według tygodnia i powodu." if events is not None else
                        "Zachowano ścieżkę tygodniową. Brak pełnych dzienników sygnałów i transakcji."),
         "CARDS": rebalance_cards(rebalances) if rebalances is not None else "", "LIBRARY": library,

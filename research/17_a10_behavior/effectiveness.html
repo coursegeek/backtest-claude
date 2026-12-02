@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Skuteczność sygnałów · Przegląd badań</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#213e42;background:#f4f6f3;font:15px/1.5 system-ui,sans-serif}
+header{background:#183c3c;color:white}header a{color:white}header div,main{max-width:1450px;margin:auto;padding:18px clamp(12px,3vw,42px)}
+h1,h2{font:normal clamp(27px,4vw,40px)/1.2 Georgia,serif;margin:8px 0}h2{font-size:24px}section{border:1px solid #d5dfd9;background:white;border-radius:8px;margin-bottom:14px;padding:16px}
+#filters{display:flex;flex-wrap:wrap;gap:8px 16px}label{display:grid;font-size:13px;font-weight:600;max-width:100%}input,select,button,textarea{font:inherit;color:inherit;padding:5px;border:1px solid #a2b4ad;border-radius:4px;max-width:100%;background:white}
+a{color:#006d61}button{cursor:pointer}textarea{width:100%;font:13px monospace}.scroll{overflow:auto;max-height:58vh}table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}th,td{text-align:left;padding:7px;border-bottom:1px solid #d5dfd9}th{position:sticky;top:0;background:#e6eeea}tr[aria-current=true]{background:#e8f4ec}td small{display:block}.masks{white-space:nowrap}#details{overflow-wrap:anywhere}#details p{margin:7px 0}.action{font-weight:bold}summary{cursor:pointer}
+</style></head><body><header><div><a href="index.html">Powrót do wszystkich strategii</a><h1>Skuteczność sygnałów</h1></div></header>
+<main><section><div id="filters"><label>Strategia<input type="search" id="search" placeholder="Nazwa lub identyfikator"></label></div>
+<p id="count" aria-live="polite"></p><div class="scroll"><table><thead><tr><th>Strategia</th><th>Sygnały</th><th>Potwierdzone / wymagane</th><th>Brakuje</th><th>Dostępność analizy</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<section id="details" tabindex="-1" hidden></section><p id="diagnostics"></p></main>
+<script type="application/json" id="catalog">{{CATALOG}}</script><script src="assets/effectiveness.js"></script></body></html>

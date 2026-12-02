@@ -144,12 +144,17 @@ def record(root, path, row, line, config, manifest, evidence, dates_key, changes
                 benchmark=None, page=None, reported={k: v for k, v in row.items() if v != ""})
 
 
-def discover(root):
+def discover(root, diagnostics=None):
     root = Path(root)
     records = []
     directories = sorted({p.parent for filename in ("summary.csv", "grid_results.csv") for p in root.rglob(filename)})
     for directory in directories:
-        records.extend(directory_records(root, directory))
+        try:
+            records.extend(list(directory_records(root, directory)))
+        except (OSError, ValueError, TypeError, KeyError, IndexError, yaml.YAMLError) as exc:
+            if diagnostics is None:
+                raise
+            diagnostics.append(f"{directory.relative_to(root)}: {exc}")
     return records
 
 

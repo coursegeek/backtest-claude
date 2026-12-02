@@ -1,4 +1,4 @@
-# Strategy Research Explorer · Research 17B.1
+# Strategy Research Explorer · Research 17B.1.2
 
 Open [the research overview](outputs/explorer/index.html) in Chromium. On first use it shows G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 524 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
 
@@ -13,17 +13,31 @@ python research/17_a10_behavior/build_explorer.py
 
 Open `research/17_a10_behavior/outputs/explorer/index.html` directly from disk. To move it, copy the entire `explorer/` directory, including `assets/` and `runs/`. The generated bundle is ignored by Git. A fresh checkout needs one local build. Use `--research-dir` to change the source tree and `--output-dir` for another bundle location. Generation reads saved results and embeds compressed plot data with a shared local copy of Plotly. Chromium decompresses each page in memory without an HTTP server.
 
-### A10 signal effectiveness
+### Signal effectiveness for fixed-allocation portfolios
 
-Open *Skuteczność sygnałów · A10* in the overview, or *Skuteczność sygnałów* on the A10 explorer dashboard. The report compares four saved runs with the same allocation, calendar, inputs, engine, costs, tax settings and rebalancing. P has no signal-driven sales, S enables stock sales, B enables BTC sales and SB enables both. All four have zero gold signal sales. Each variant links to its ordinary strategy dashboard. The standalone A10 export also offers a link when regenerated alongside its matching explorer bundle.
+Open [Skuteczność sygnałów](outputs/explorer/effectiveness.html) from the overview. Search by strategy name, grid index or stable record ID. Filters cover family, calendar period, BTC scenario, allocation mode, component count and analysis availability. Select a row to inspect the strategy’s masks, source records, missing simulations and compatibility diagnostics. Each strategy dashboard and metrics-only inspection also links to its availability. The [original A10 analysis](outputs/explorer/runs/c90658ee66153862120315c5.html#signal-effectiveness) keeps its existing URL.
 
-The comparison uses reported **net** metrics throughout. Weekly NAV ends before terminal settlement. The annual and selected-range tables begin at the first included week’s opening NAV and use it as the initial drawdown peak. The four time-series charts follow the dashboard’s date controls and zoom. The panel includes shortcuts for February–July 2020, calendar 2022 and calendar 2023. A percentage-point return difference and a relative growth difference are reported separately.
+Each funded asset with a positive effective sale fraction and the supported action `sell_fraction_current` contributes one component. P disables all signal sales. S enables stocks, G enables gold and B enables BTC. Combined letters enable those assets together. The original positive fractions are retained. For example, A10 SB enables a 50% stock sale and a 100% BTC sale. The gold sale fraction is zero. G and H have no BTC allocation. Unknown settings appear separately. Walk-forward records remain searchable because changing a signal can change the optimizer’s future allocations.
 
-Each Shapley contribution averages the component’s marginal effect with the other component off and on. The interaction is already divided equally between the two contributions. Positive drawdown protection means a smaller maximum loss. The weekly Shapley chart shows the cumulative NAV difference at each date. The results describe these historical simulations.
+An exact analysis needs all two, four or eight compatible audited variants for one, two or three components. Open *Otwórz analizę Shapleya* for the net metrics, weekly paths, interactive period summaries and source links. Incomplete sets list the verified and outstanding masks. Rows with matched summary evidence can show reported metrics side by side. The table counts only fully verified weekly variants toward exact attribution.
 
-The build discovers explicit `attribution_set.json` definitions under the research root. Each references a full summary record by its stable ID and source path. An incomplete or incompatible definition stops generation. Other records retain their ordinary dashboards. A source tree with no definitions builds the ordinary explorer. For a new two-component set, identify all four masks, the exact weights and policy, enabled sale fractions, and verified clean engine revisions. A three-component analysis requires all eight masks and a separate three-player calculation.
+The build checks effective settings, source hashes, actual weekly calendars, normalized data, signal observations, weekly market returns, costs, settlement and the recorded engine revision. Every included clean revision must resolve locally to the reviewed Git objects for both `work/src` and `work/backtest.py`. A10 additionally pins its original source records and revision list. Different source paths or audit representations can prevent a match. See the [17B.1.2 implementation report](IMPLEMENTATION_REPORT_17B1_2.md) for the validation policy and verified results.
 
-The generated [summary and provenance](outputs/explorer/attribution/a10/attribution_summary.json), [weekly series](outputs/explorer/attribution/a10/attribution_weekly.csv) and [annual results](outputs/explorer/attribution/a10/attribution_annual.csv) live inside the ignored explorer bundle. The [17B.1 report](IMPLEMENTATION_REPORT_17B1.md) documents formulas, results, source validation and browser checks.
+The analysis uses reported net metrics. Weekly NAV ends before terminal settlement. Selected-range and annual tables start at the first included week’s opening NAV. The four time-series charts follow the dashboard’s date controls. Shapley contributions average the marginal effect over all component orders. Interaction terms use inclusion–exclusion with other signals disabled. Positive drawdown protection indicates a smaller historical drawdown.
+
+#### Prepare missing simulations
+
+On a strategy’s availability page, copy the generator command and run it from the repository root. For example, for A05:
+
+```sh
+python research/17_a10_behavior/generate_coalitions.py --record 122b007a79d7171391de982e
+```
+
+The CLI rechecks the inventory and the effective input calendar, then writes one YAML file per missing mask and a `manifest.json` under `research/17b1_2_coalitions/configs/<record-id>/request-<masks>/`. The manifest identifies the source CSV row, original file hashes, available variants, requested masks and generated config hashes. The generator prints the engine commands for manual execution. Each config directs its run to `research/17b1_2_coalitions/runs/`. Identical requests can be repeated. Conflicting configs and existing named run directories are protected. Pass `--research-dir` to operate on an alternative research root.
+
+With only grid or partial evidence, the request can also include the original active mask to obtain its audited reference path. Scan-point overrides and supported in-sample weight-grid candidates must agree with the archived base hash, grid definition and reported effective row. The CLI checks the prepared input fingerprint of an ordinary run against the grid fingerprint. It reports incompatible calendars, market sources and optimizer asset unions. After you complete the simulations, rerun `python research/17_a10_behavior/build_explorer.py` to discover the new records.
+
+The bundle includes [the availability inventory](outputs/explorer/attribution_availability.json). Complete sets export `attribution_summary.json`, `attribution_weekly.csv` and `attribution_annual.csv` under `attribution/<set-id>/`. A10 retains [its summary](outputs/explorer/attribution/a10/attribution_summary.json), [weekly series](outputs/explorer/attribution/a10/attribution_weekly.csv) and [annual results](outputs/explorer/attribution/a10/attribution_annual.csv). The [17B.1 report](IMPLEMENTATION_REPORT_17B1.md) contains the original A10 reference calculations.
 
 ### Find and compare strategies
 
