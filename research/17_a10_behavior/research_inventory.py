@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 from behavior_data import ASSETS, SLEEVES
+from strategy_rules import strategy_rules
 
 WEEKLY_FILES = {"weekly_portfolio.csv", "terminal_settlement.json", "config_resolved.yaml"}
 AUDIT_FILES = {"signals.csv", "trades.csv", "rf_transfers.csv", "rebalance_events.csv"}
@@ -158,11 +159,21 @@ def directory_records(root, directory):
     manifest = json.loads((directory / "data_manifest.json").read_text()) if "data_manifest.json" in evidence else {}
     dates_key, changes = (allocation_history(directory / "weekly_portfolio.csv")
                           if "weekly_portfolio.csv" in evidence else (None, []))
+    def metadata(name):
+        return json.loads((directory / name).read_text()) if name in evidence else {}
+
+    scan = metadata("scan_manifest.json")
+    optimization = metadata("walk_forward_manifest.json") or metadata("optimizer_manifest.json")
+    windows = read_rows(directory / "walk_forward_results.csv") if "walk_forward_results.csv" in evidence else []
+    selected = {(r["window_id"], r["grid_index"]): r for r in read_rows(directory / "training_grid_results.csv")
+                if r.get("selected") == "true"} if "training_grid_results.csv" in evidence else {}
     for filename in ("summary.csv", "grid_results.csv"):
         if filename not in evidence:
             continue
         for line, row in enumerate(read_rows(directory / filename), 2):
-            yield record(root, directory / filename, row, line, config, manifest, evidence, dates_key, changes)
+            item = record(root, directory / filename, row, line, config, manifest, evidence, dates_key, changes)
+            item["rules"] = strategy_rules(item, row, config, scan, optimization, windows, selected)
+            yield item
 
 
 def match_benchmarks(records):

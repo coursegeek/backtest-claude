@@ -87,6 +87,15 @@ function percentTicks(range) {
   const digits=Math.max(0,Math.min(15,Math.ceil(-Math.log10(span*100/5))));
   return "."+digits+"%";
 }
+function chartRules(rules) {
+  const lines=Object.entries(rules.profiles).map(([a,profiles])=>{
+    if(profiles.length!==1) return ruleAssets[a]+" · ustawienia zmienne lub brak danych";
+    const p=profiles[0];
+    return ruleAssets[a]+" · SMA "+ruleNum(p.ma)+" · OFF "+rulePct(p.threshold_off)+" / ON "+rulePct(p.threshold_on)
+      +"<br>Potw. "+ruleNum(p.confirm_off)+"/"+ruleNum(p.confirm_on)+" · opóźn. "+ruleNum(p.delay)+" tyg. · ułamek "+rulePct(p.sell_fraction);
+  });
+  return "<br>"+[...lines,"Rebalancing · "+policyText(rules)].join("<br>");
+}
 function drawComparisons(records) {
   const spec=metricBases[basis], mode=el("scaleMode").value, clipped=[], unavailable=[];
   const prec=v=>v.toLocaleString("pl-PL",{maximumSignificantDigits:15});
@@ -106,7 +115,7 @@ function drawComparisons(records) {
     const bar=!scatter && mode==="zero";
     const trace={type:bar?"bar":"scatter",customdata:ids,text:labels,x,y,
       marker:{color:usable.map(r=>r.mode==="passive"?"#a94e22":"#007669"),line:{width:1,color:"white"}},
-      hovertext:y.map((v,i)=>scatter?xLabel+": "+prec(x[i]*100)+"%<br>"+caption+": "+prec(v*100)+"%":caption+": "+prec(v)),
+      hovertext:y.map((v,i)=>(scatter?xLabel+": "+prec(x[i]*100)+"%<br>"+caption+": "+prec(v*100)+"%":caption+": "+prec(v))+chartRules(usable[i].rules)),
       hovertemplate:"%{text}<br>%{hovertext}<extra></extra>"};
     if(!bar) {trace.mode="markers"; trace.marker.size=12;}
     const axisTitle=text=>({text,font:{size:12}});

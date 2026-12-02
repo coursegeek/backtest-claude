@@ -45,6 +45,18 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 @media(max-width:680px){.controls{padding:14px}.controls h2{font-size:23px}.settings{align-items:flex-start;flex-direction:column}.subhead{gap:4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .relative-chart{position:relative;width:100%}.comparison{margin-top:12px}.comparison table{margin:12px 0}.comparison th:first-child{text-align:left}.switcher select{max-width:100%}.switcher label{display:grid;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.switcher a{font-weight:600;color:#14685d}
+.rules-table{max-width:100%;overflow:auto;margin:12px 0}
+.rules-table table{border-collapse:collapse;width:auto;min-width:min(100%,36rem)}
+.rules-table th,.rules-table td{padding:5px 10px;text-align:left;white-space:normal;vertical-align:top}
+.rules-table th{color:#284f49}.rules-table thead th{background:#e8f0eb;position:static}
+.rules-table tbody th{font-weight:550}.rules-table tr:nth-child(even){background:#f5f8f6}
+.rule-details p{margin:8px 0;max-width:94ch;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .rules-table table{width:100%;min-width:0;table-layout:fixed}
+  .rules-table th,.rules-table td{padding:5px;overflow-wrap:anywhere;hyphens:auto}
+  .rules-table thead th:first-child{width:35%}
+}
+
 </style>
 <script>/**
 * plotly.js v3.7.0
@@ -3939,6 +3951,8 @@ return Plotly;
 <div class="metric"><span>Majątek po podatku</span><strong>3 097 589,94</strong><small>PLN · po rozliczeniu końcowym</small></div>
 <div class="metric"><span>Transakcje portfela</span><strong>30</strong><small>w ścieżce tygodniowej · 2 w rozliczeniu</small></div></div>
 <p id="renderError" role="alert" hidden></p>
+<section id="mechanizm"><details><summary style="font:normal 25px Georgia,serif">Mechanizm działania strategii</summary><div id="ruleDetails" class="rule-details"></div></details></section>
+<script type="application/json" id="ruleData">{"profiles": {"stocks": [{"ma": 40.0, "threshold_off": 0.02, "threshold_on": 0.02, "confirm_off": 1.0, "confirm_on": 1.0, "delay": 1.0, "sell_fraction": 0.5, "risk_off_action": "sell_fraction_current", "risk_off_target": "rf_reserve_by_asset"}], "gold": [{"ma": 50.0, "threshold_off": 0.0, "threshold_on": 0.0, "confirm_off": 4.0, "confirm_on": 4.0, "delay": 1.0, "sell_fraction": 0.0, "risk_off_action": "sell_fraction_current", "risk_off_target": "rf_reserve_by_asset"}], "btc": [{"ma": 50.0, "threshold_off": 0.04, "threshold_on": 0.04, "confirm_off": 1.0, "confirm_on": 1.0, "delay": 1.0, "sell_fraction": 1.0, "risk_off_action": "sell_fraction_current", "risk_off_target": "rf_reserve_by_asset"}]}, "weights": {"stocks": [0.6], "gold": [0.3], "btc": [0.1], "rf": [0.0]}, "allocation_mode": "fixed", "rebalance": [["band", 15.0]], "periods": [], "initial": "reconstruct_history", "frequency": "weekly", "costs": [10.0, 5.0], "scan": null, "optimization": null, "name": "FIXED_A_defensive_BTC10"}</script>
 <section class="controls" aria-label="Ustawienia wykresów">
 <h2>Zakres wykresów</h2>
 <div class="toolbar"><button id="resetRange">Pełny okres</button>
@@ -3960,11 +3974,11 @@ return Plotly;
 <div class="subhead"><p>NAV, jego obsunięcie i względna przewaga pochodzą z raportowanej ścieżki tygodniowej, niezależnie od podstawy metryk. Symbole grupują wykonania według tygodnia i powodu.</p>
 <label class="scale">Skala NAV <select id="navScale"><option value="linear">Skala liniowa</option><option value="log">Skala logarytmiczna</option></select></label></div><small>Pasywny po rozliczeniu: 3 000 280,41 PLN</small>
 <div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div><details id="comparison" class="comparison"><summary>Porównanie z portfelem pasywnym</summary><p>Portfel pasywny · A_defensive_passive_2018_2026_BTC100</p><label>Podstawa metryk <select id="basis"><option value="net">Netto</option><option value="pre">Przed podatkiem</option></select></label><small id="storageNote" role="status"></small><div id="benchmarkValues" class="tablebox"></div><script type="application/json" id="benchmarkStats">{"cagr": [16.158166685956978, 15.96009423268887, 0.1980724532681073], "after_tax_cagr": [14.074452960645667, 13.651170074597484, 0.42328288604818276], "max_drawdown": [20.396964433924726, 32.82218095827292, -12.42521652434819], "after_tax_max_drawdown": [20.865605755255125, 32.98800833511466, -12.122402579859532], "sharpe": [0.9662128930161767, 0.8021470588208385, 0.16406583419533827], "after_tax_sharpe": [0.9426402645187743, 0.8031841915695445, 0.1394560729492298], "calmar": [0.7921848733080263, 0.48625940649645, 0.30592546681157634], "after_tax_calmar": [0.6745288454949809, 0.413822196718262, 0.26070664877671895], "pre_terminal_nav": [3382761.385492958, 3420036.99298158, -37275.60748862196], "final_wealth_pre_tax": [3618446.14192352, 3565810.0465706233, 52636.09535289649], "after_tax_terminal_wealth": [3097589.942479642, 3000280.4123554565, 97309.5301241856], "reduction_pp": 12.42521652434819, "reduction_pct": 37.856157517821444, "after_tax_reduction_pp": 12.122402579859532, "after_tax_reduction_pct": 36.74790686576743}</script><h3>Względna przewaga tygodniowego NAV</h3><div class="relative-chart" id="relative"></div></details></details>
-<details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p>SMA40 · próg dolny −2,0% · górny +2,0% · sprzedawana część pozycji 50%</p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details>
+<details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p data-signal-caption="stocks"></p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details>
 <details class="panel" id="btcPanel" open><summary>Sygnały BTC</summary>
-<div class="subhead"><p>SMA50 · próg dolny −4,0% · górny +4,0% · sprzedawana część pozycji 100%</p><label class="scale">Skala ceny <select id="btcScale"><option value="log">Skala logarytmiczna</option><option value="linear">Skala liniowa</option></select></label></div>
+<div class="subhead"><p data-signal-caption="btc"></p><label class="scale">Skala ceny <select id="btcScale"><option value="log">Skala logarytmiczna</option><option value="linear">Skala liniowa</option></select></label></div>
 <p>Niedzielne zamknięcie BTC jest pokazane w dniu dostępności. Piątkowy klucz tygodnia widnieje w szczegółach punktu. Cena na linii pochodzi z szeregu sygnałowego.</p><div class="chart" id="btc"></div></details>
-<details class="panel" id="goldPanel"><summary>Sygnały i transakcje złota</summary><p>SMA50 · próg dolny −0,0% · górny +0,0% · sprzedawana część pozycji 0%</p><div class="chart" id="gold"></div></details>
+<details class="panel" id="goldPanel"><summary>Sygnały i transakcje złota</summary><p data-signal-caption="gold"></p><div class="chart" id="gold"></div></details>
 <details class="panel" id="sklad" open><summary>Skład portfela</summary><p>Udział każdej pozycji i rezerwy to jej wartość na koniec tygodnia podzielona przez NAV. Kliknij cel w legendzie, aby pokazać wagę strategiczną.</p><div class="chart" id="composition"></div></details>
 <details class="panel" id="korekty"><summary>Korekty wag</summary><p>Odchylenie i wagi dotyczą części portfela. Waga części aktywa obejmuje jego pozycję rynkową i przypisaną rezerwę RF.</p><div class="chart" id="rebalance"></div>
 <div class="cards"><article><h3>Wykonanie · 2024-02-23</h3>
@@ -4427,5 +4441,152 @@ setupPeriods();
 setupControls();
 const initialRange = el("switcher") ? setupNavigation(report, () => sharedRange) : null;
 setRange(initialRange || report.range, initialRange ? null : el("resetRange"));
+</script><script>"use strict";
+
+const ruleAssets = {stocks:"Akcje", gold:"Złoto", btc:"BTC", rf:"RF bazowe"};
+const ruleMissing = "brak danych";
+const ruleNumber = new Intl.NumberFormat("pl-PL", {maximumSignificantDigits:12});
+const ruleNum = value => value == null ? ruleMissing : ruleNumber.format(value);
+const rulePct = value => value == null ? ruleMissing : ruleNum(value*100)+"%";
+const ruleModes = {band:"Pasmo", "signal-only":"Tylko sygnały", weekly:"Co tydzień", monthly:"Co miesiąc",
+  quarterly:"Co kwartał", annually:"Co rok", yearly:"Co rok"};
+const ruleAction = {sell_fraction_current:"Sprzedaż części bieżącej pozycji",
+  target_fraction_of_sleeve:"Obniżenie pozycji do docelowej części segmentu"};
+const ruleTarget = {rf_reserve_by_asset:"Rezerwa RF tego aktywa"};
+const ruleScan = {"threshold-scan":"Skan progu", "delay-scan":"Skan opóźnienia",
+  "rebalance-scan":"Skan pasma rebalancingu", weights:"Optymalizacja wag"};
+const ruleAllocation = {fixed:"Stałe cele", dynamic:"Cele zmienne", "walk-forward":"Walk-forward"};
+function choices(values, format) {
+  const unique = [...new Set(values)];
+  if (!unique.length) return ruleMissing;
+  const formatted = unique.map(v=>v==null?ruleMissing:format(v));
+  return unique.length===1 ? formatted[0] : "zmienne ("+formatted.join(" / ")+")";
+}
+function allocationText(rules) {
+  const parts=Object.entries(rules.weights).filter(([,v])=>!v.length || v.some(w=>w>0))
+    .map(([a,v])=>ruleAssets[a]+" "+choices(v,rulePct));
+  return (ruleAllocation[rules.allocation_mode] || "Alokacja nieustalona")+" · "+(parts.join(", ") || ruleMissing);
+}
+function policyText(rules) {
+  return choices(rules.rebalance.map(([mode,band])=>mode==="band"?"Pasmo "+ruleNum(band)+" p.p.":ruleModes[mode] || mode),String);
+}
+function compactProfile(p,short) {
+  if(short && p.sell_fraction===0 && p.risk_off_action==="sell_fraction_current") return "bez sprzedaży sygnałowej";
+  const threshold=p.threshold_off===p.threshold_on && p.threshold_off!=null ? "±"+rulePct(p.threshold_off) :
+    "OFF "+rulePct(p.threshold_off)+" / ON "+rulePct(p.threshold_on);
+  const confirm=p.confirm_off===p.confirm_on && p.confirm_off!=null ? ruleNum(p.confirm_off) :
+    "OFF "+ruleNum(p.confirm_off)+" / ON "+ruleNum(p.confirm_on);
+  const action=p.risk_off_action==="sell_fraction_current"?"sprzedaż":p.risk_off_action==="target_fraction_of_sleeve"?"redukcja celu":"parametr sprzedaży";
+  return "SMA "+ruleNum(p.ma)+" · "+threshold+" · potw. "+confirm+" · opóźn. "+ruleNum(p.delay)+" tyg. · "+action+" "+rulePct(p.sell_fraction);
+}
+function assetSummary(rules,asset,short) {
+  const profiles=rules.profiles[asset] || [];
+  if(profiles.length>1) return short ? "ustawienia zmienne · liczba wariantów: "+profiles.length :
+    ["ma","threshold_off","threshold_on","confirm_off","confirm_on","delay","sell_fraction"].map((k,i)=>
+      ["SMA","próg OFF","próg ON","potw. OFF","potw. ON","opóźn. (tyg.)","ułamek"][i]+" "+
+      choices(profiles.map(p=>p[k]),["threshold_off","threshold_on","sell_fraction"].includes(k)?rulePct:ruleNum)).join(" · ");
+  return profiles.length?compactProfile(profiles[0],short):ruleMissing;
+}
+function scanText(rules) {
+  const s=rules.scan;
+  if(!s) return "";
+  const parts=[ruleScan[s.kind] || s.kind || ruleMissing];
+  if(s.kind==="weights") parts.push(allocationText(rules));
+  else {
+    let val=s.value;
+    if(val!=null && Number.isFinite(Number(val))) {
+      val=s.kind==="threshold-scan"?rulePct(Number(val)):ruleNum(Number(val))+
+        (s.kind==="delay-scan"?" tyg.":s.kind==="rebalance-scan"?" p.p.":"");
+    }
+    parts.push(val ?? ruleMissing);
+  }
+  return parts.join(" · ");
+}
+function ruleLines(rules,short=false) {
+  return Object.keys(rules.profiles).map(a=>ruleAssets[a]+" · "+assetSummary(rules,a,short));
+}
+function ruleElement(tag,text) {
+  const node=document.createElement(tag);
+  if(text!=null) node.textContent=text;
+  return node;
+}
+function renderRules(container,rules) {
+  container.replaceChildren(ruleElement("p",allocationText(rules)));
+  const add=text=>container.append(ruleElement("p",text));
+  if(rules.scan) {
+    add(scanText(rules)+" · parametr: "+(rules.scan.parameter ?? ruleMissing)+
+      " · indeks źródłowy #"+(rules.scan.index ?? ruleMissing)+" (kolejność zapisu, bez oceny wyniku).");
+  }
+  const funded=Object.keys(rules.profiles);
+  if(funded.length) {
+    const table=ruleElement("table"), head=table.createTHead().insertRow();
+    for(const text of ["Parametr", ...funded.map(a=>ruleAssets[a])]) head.append(ruleElement("th",text));
+    const body=table.createTBody();
+    for(const [field,label,format] of [
+      ["ma","Średnia SMA (tygodnie)",ruleNum],["threshold_off","Dolny próg OFF (poniżej SMA)",rulePct],
+      ["threshold_on","Górny próg ON (powyżej SMA)",rulePct],["confirm_off","Potwierdzenie OFF (obserwacje)",ruleNum],
+      ["confirm_on","Potwierdzenie ON (obserwacje)",ruleNum],["delay","Planowane opóźnienie (tygodnie)",ruleNum],
+      ["risk_off_action","Działanie w RISK OFF",v=>ruleAction[v] || v],["sell_fraction","Część sprzedaży / redukcji celu",rulePct],
+      ["risk_off_target","Miejsce przechowania wpływów",v=>ruleTarget[v] || v]]) {
+      const row=body.insertRow(), labelCell=ruleElement("th",label);
+      labelCell.scope="row";row.append(labelCell);
+      for(const a of funded) row.insertCell().textContent=choices(rules.profiles[a].map(p=>p[field]),format);
+    }
+    const box=ruleElement("div");box.className="rules-table";box.append(table);container.append(box);
+    if(rules.rebalance.length>1 || funded.some(a=>rules.profiles[a].length>1)) {
+      const byWindow=ruleElement("details");byWindow.append(ruleElement("summary","Reguły w kolejnych oknach"));
+      for(const window of rules.periods) {
+        const [mode,band]=rules.rebalance[window.policy];
+        byWindow.append(ruleElement("strong",(window.start || ruleMissing)+" — "+(window.end || ruleMissing)));
+        for(const [a,i] of Object.entries(window.profiles))
+          byWindow.append(ruleElement("p",ruleAssets[a]+" · "+compactProfile(rules.profiles[a][i],false)));
+        byWindow.append(ruleElement("p","Rebalancing · "+policyText({rebalance:[[mode,band]]})));
+      }
+      container.append(byWindow);
+    }
+  } else add("Brak udokumentowanych parametrów dla finansowanych aktywów.");
+  const profiles=Object.values(rules.profiles).flat();
+  if(profiles.some(p=>p.ma!=null)) {
+    add("W stanie RISK ON warunek wyjścia jest spełniony, gdy cena jest ściśle niższa niż SMA × (1 − próg OFF). W stanie RISK OFF warunek powrotu wymaga ceny ściśle wyższej niż SMA × (1 + próg ON). W paśmie, także na jego granicach, stan się utrzymuje. SMA obejmuje bieżącą obserwację.");
+    add("Potwierdzenie wymaga wskazanej liczby kolejnych tygodni po tej samej stronie pasma. Przerwa w tygodniach lub niespełnienie warunku zeruje licznik. Po potwierdzeniu w tygodniu T planowany termin to początek tygodnia T + opóźnienie. Faktyczne wykonanie można ustalić z zapisu transakcji.");
+    if(funded.includes("btc")) add("Dla BTC piątek identyfikuje tydzień. Kurs zamknięcia jest dostępny w niedzielę tego tygodnia.");
+  }
+  if(profiles.some(p=>p.risk_off_action==="sell_fraction_current"))
+    add("Przy sprzedaży części pozycji ułamek dotyczy wartości posiadanego aktywa w chwili wykonania.");
+  if(profiles.some(p=>p.risk_off_action==="target_fraction_of_sleeve"))
+    add("Przy redukcji do celu sprzedawana jest tylko nadwyżka ponad (1 − ułamek redukcji) × wartość segmentu wraz z rezerwą.");
+  if(profiles.some(p=>p.sell_fraction===0 && Object.hasOwn(ruleAction,p.risk_off_action)))
+    add("Przy ułamku 0% sygnał może zostać obliczony i potwierdzony bez sprzedaży sygnałowej.");
+  if(profiles.some(p=>p.risk_off_target==="rf_reserve_by_asset"))
+    add("Gdy wpływy trafiają do rezerwy RF aktywa, wykonanie powrotu do RISK ON przeznacza dostępną rezerwę tego aktywa na jego odkupienie z uwzględnieniem kosztów.");
+  add("Rebalancing · "+policyText(rules)+". Waga strategiczna segmentu obejmuje pozycję rynkową i przypisaną jej rezerwę RF.");
+  const modes=rules.rebalance.map(([mode])=>mode);
+  if(modes.includes("band")) add("Osiągnięcie pasma odchylenia od celu na koniec tygodnia uruchamia korektę w kolejnym dostępnym tygodniu. W RISK OFF korekta zachowuje bieżącą proporcję pozycji i rezerwy w niepustym segmencie.");
+  if(modes.includes("signal-only")) add("W trybie „Tylko sygnały” wagi mogą dryfować. Portfel nie przywraca celów według kalendarza ani pasma.");
+  if(modes.some(mode=>["weekly","monthly","quarterly","annually","yearly"].includes(mode)))
+    add("Korekta kalendarzowa przywraca cele w pierwszym zachowanym tygodniu nowego okresu.");
+  const initial={reconstruct_history:"odtworzenie z historii, z RISK ON przy braku potwierdzenia",RISK_ON:"odtworzenie dostępnej historii, dopuszczalna krótka historia z RISK ON przy braku potwierdzenia"};
+  add("Stan początkowy · "+(initial[rules.initial] || rules.initial || ruleMissing)+". Częstotliwość · "+
+    (rules.frequency==="weekly"?"tygodniowa":rules.frequency || ruleMissing)+". Prowizja · "+ruleNum(rules.costs[0])+
+    " pb. Poślizg · "+ruleNum(rules.costs[1])+" pb.");
+  const opt=rules.optimization;
+  if(opt) {
+    if(rules.allocation_mode==="walk-forward") add("Okna walk-forward (lata) · trening "+ruleNum(opt.train_years)+
+      ", test "+ruleNum(opt.test_years)+", krok "+ruleNum(opt.step_years)+". Wagi pochodzą z zapisów tygodniowych. Parametry sygnałowe dotyczą wybranych wariantów w finansowanych oknach. Na granicy okien możliwa jest korekta do nowych celów.");
+    add("Cel optymalizacji · "+({after_tax_cagr:"CAGR netto"}[opt.objective] || opt.objective || ruleMissing)+
+      ". Limit obsunięcia w treningu · "+(opt.limit==null && opt.limit_recorded?"bez limitu":rulePct(opt.limit))+".");
+  }
+  if(rules.scan) add("Źródło parametrów · wiersz grid_results.csv i udokumentowane ustawienia punktu siatki.");
+  else if(rules.allocation_mode==="walk-forward") add("Źródło parametrów · wybrane wiersze treningowe według okna i indeksu, decyzje okienne oraz zapisana konfiguracja.");
+  else add("Źródło parametrów · wiersz summary.csv oraz zapisana konfiguracja.");
+  add("Nazwa źródłowa · "+rules.name);
+}
+const savedRules=document.getElementById("ruleData");
+if(savedRules) {
+  const rules=JSON.parse(savedRules.textContent);
+  renderRules(document.getElementById("ruleDetails"),rules);
+  for(const node of document.querySelectorAll("[data-signal-caption]"))
+    node.textContent=assetSummary(rules,node.dataset.signalCaption,false);
+}
 </script>
 </body></html>

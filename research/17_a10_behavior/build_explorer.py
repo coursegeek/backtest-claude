@@ -30,7 +30,8 @@ def build(root, output):
     assets.mkdir(parents=True, exist_ok=True)
     pages.mkdir(exist_ok=True)
     (assets / "plotly.js").write_text(get_plotlyjs(), encoding="utf-8")
-    for filename in ("dashboard.js", "navigation.js", "overview.js", "metrics.js", "strategy_groups.js", "comparison_axes.js"):
+    for filename in ("dashboard.js", "navigation.js", "overview.js", "metrics.js", "strategy_groups.js", "comparison_axes.js",
+                     "strategy_rules.js", "rule_controls.js"):
         shutil.copyfile(HERE / filename, assets / filename)
     for r in records:
         reference = by_id.get(r["benchmark"])
@@ -68,7 +69,7 @@ def build(root, output):
     (assets / "registry.js").write_text("window.strategyPages=" + packed(registry) + ";", encoding="utf-8")
     (output / "inventory.json").write_text(packed(records) + "\n", encoding="utf-8")
     template = (HERE / "overview.html").read_text(encoding="utf-8")
-    (output / "index.html").write_text(template.replace("{{ROWS}}", packed(overview)), encoding="utf-8")
+    (output / "index.html").write_text(template.replace("{{RULE_CSS}}", (HERE / "rules.css").read_text()).replace("{{ROWS}}", packed(overview)), encoding="utf-8")
     return records
 
 

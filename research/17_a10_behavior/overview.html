@@ -29,6 +29,15 @@ dialog::backdrop{background:#193b3c70}dialog form{display:grid;gap:12px}#memberL
 #manualFields fieldset{margin:0;min-width:0;border:1px solid #ccd9d1;border-radius:4px}#manualFields input{min-width:0;width:100%}
 #groupTools, #filterPanel{margin:8px 0}.tools{margin:8px 0}.tools>label{max-width:100%;min-width:0}.tools select{min-width:0}
 .status:empty{display:none}.status{overflow-wrap:anywhere}#manualWarning,#groupError,#storageNote{color:#86461d}
+.strategy-cell{text-align:left;white-space:normal;width:clamp(15rem,25vw,24rem);min-width:15rem;overflow-wrap:anywhere}
+.strategy-cell .name{display:inline}.strategy-cell small{display:block;color:#506460}
+.strategy-cell .subtitle{font-size:12px;line-height:1.45;margin:3px 0}
+#results.hide-subtitles .subtitle{display:none}
+.preview-button{font-size:12px;padding:2px 6px;margin-left:6px;color:#285850}
+#rulePreview{position:fixed;z-index:10;width:min(31rem,calc(100vw - 16px));overflow:auto;
+background:#fcfffd;color:#213e42;border:1px solid #79988a;border-radius:6px;box-shadow:0 3px 12px #16392f30;padding:10px 14px;font-size:13px;overflow-wrap:anywhere}
+#rulePreview p{margin:4px 0}.subtitle-toggle{display:flex;align-items:center;gap:6px}
+{{RULE_CSS}}
 [hidden]{display:none!important}
 </style><script src="assets/plotly.js"></script></head>
 <body><header><div><h1>Strategie inwestycyjne</h1><a href="inventory.json">Inwentarz badań · JSON</a></div></header>
@@ -36,7 +45,10 @@ dialog::backdrop{background:#193b3c70}dialog form{display:grid;gap:12px}#memberL
 <details id="filterPanel"><summary>Filtry wyników</summary><div class="filters"><label>Szukaj strategii<input type="search" id="search"></label><label>Eksperyment<select id="experiment"></select></label>
 <label>Rodzina portfela<select id="family"></select></label><label>Okres historyczny<select id="periodFilter"></select></label>
 <label>Scenariusz BTC<select id="scenario"></select></label><label>Strategia<select id="mode"></select></label><label>Alokacja<select id="allocation"></select></label>
-<label>Udział akcji<select id="stocks"></select></label><label>Udział złota<select id="gold"></select></label><label>Udział BTC<select id="btc"></select></label><button id="clear">Wyczyść filtry</button></div></details>
+<label>Udział akcji<select id="stocks"></select></label><label>Udział złota<select id="gold"></select></label><label>Udział BTC<select id="btc"></select></label><button id="clear">Wyczyść filtry</button></div>
+<details><summary>Parametry sygnałów</summary>
+<p>Wszystkie wybrane parametry muszą wystąpić razem dla jednego finansowanego aktywa. W strategii zmiennej wystarczy jedno udokumentowane okno.</p>
+<div id="signalFilters" class="filters"><label>Aktywo sygnału<select id="signalAsset"><option value="">Dowolne</option><option value="stocks">Akcje</option><option value="gold">Złoto</option><option value="btc">BTC</option></select></label></div></details></details>
 <details id="groupTools"><summary>Zarządzaj grupami</summary>
 <div class="tools"><button id="newGroup">Utwórz pustą grupę</button><label>Moja grupa<select id="manageGroup"></select></label>
 <button id="editGroup">Edytuj skład</button><button id="renameGroup">Zmień nazwę</button>
@@ -48,9 +60,9 @@ dialog::backdrop{background:#193b3c70}dialog form{display:grid;gap:12px}#memberL
 <div class="tools"><button id="selectVisible">Zaznacz wszystkie widoczne</button><button id="clearSelection">Wyczyść wybór</button>
 <button id="saveGroup">Zapisz zaznaczone jako grupę</button><button id="addMembers">Dodaj zaznaczone do grupy</button></div>
 <p id="selectionCount"></p><p id="groupStatus" class="status" role="status"></p>
-<p id="count" aria-live="polite"></p><div class="tablebox"><table><thead><tr id="columns"></tr></thead><tbody id="results"></tbody></table></div>
+<label class="subtitle-toggle"><input id="subtitles" type="checkbox" checked>Pokaż opisy strategii</label><p id="count" aria-live="polite"></p><div class="tablebox"><table><thead><tr id="columns"></tr></thead><tbody id="results"></tbody></table></div>
 <p>Sortowanie działa w obrębie grup o zgodnym okresie, źródłach danych, kapitale, kosztach i podatkach. Dla wag zmiennych filtr uwzględnia każdy zapisany cel tygodniowy.</p></section>
-<section id="evidence" hidden><div class="heading"><h2 id="evidenceName"></h2><button id="closeEvidence">Zamknij szczegóły</button></div><p id="reason"></p><dl id="metadata"></dl><div id="evidenceComparison" class="tablebox" hidden></div></section>
+<section id="evidence" hidden><div class="heading"><h2 id="evidenceName"></h2><button id="closeEvidence">Zamknij szczegóły</button></div><p id="reason"></p><h3>Mechanizm działania strategii</h3><div id="ruleDetails" class="rule-details"></div><dl id="metadata"></dl><div id="evidenceComparison" class="tablebox" hidden></div></section>
 <section><div class="heading"><h2>Porównanie strategii</h2><label>Skala porównania<select id="scaleMode"><option value="auto">Automatyczna</option><option value="zero">Od zera</option><option value="manual">Ręczna</option></select></label></div>
 <p>Zaznacz strategie w tabeli. Każdy wykres obejmuje jedną grupę porównawczą. Kliknij punkt lub słupek, aby otworzyć wynik.</p>
 <label>Grupa porównawcza<select id="cohort"></select></label><p id="compareCount"></p>
@@ -63,10 +75,11 @@ dialog::backdrop{background:#193b3c70}dialog form{display:grid;gap:12px}#memberL
 <article><h3 id="calmarTitle">Wskaźnik Calmara</h3><div id="calmar" class="plot"></div></article>
 <article><h3 id="wealthTitle">Majątek po rozliczeniu</h3><div id="wealth" class="plot"></div></article>
 </div></section></main>
+<aside id="rulePreview" role="tooltip" hidden></aside>
 <dialog id="groupDialog"><form id="groupForm"><h2 id="groupTitle"></h2>
 <p id="groupPreview"></p><label id="nameField">Nazwa grupy<input id="groupName" autocomplete="off"></label>
 <label id="targetField">Grupa docelowa<select id="groupTarget"></select></label>
 <div id="memberEditor"><label>Szukaj w składzie grupy<input id="memberSearch" type="search"></label><div id="memberList"></div></div>
 <p id="groupError" class="status" role="alert"></p><div class="tools"><button type="submit">Zapisz</button>
 <button type="button" id="cancelGroup">Anuluj</button></div></form></dialog>
-<script type="application/json" id="inventory">{{ROWS}}</script><script src="assets/metrics.js"></script><script src="assets/strategy_groups.js"></script><script src="assets/comparison_axes.js"></script><script src="assets/overview.js"></script></body></html>
+<script type="application/json" id="inventory">{{ROWS}}</script><script src="assets/metrics.js"></script><script src="assets/strategy_groups.js"></script><script src="assets/comparison_axes.js"></script><script src="assets/strategy_rules.js"></script><script src="assets/rule_controls.js"></script><script src="assets/overview.js"></script></body></html>

@@ -127,10 +127,9 @@ def performance(active, benchmark, events, inception, primary_label="Aktywny"):
     return nav, dd
 
 
-def signal_panel(asset, signals, events, portfolio):
+def signal_panel(asset, signals, events, sma_label):
     rows = signals[signals.asset == asset].sort_values("available_at")
     trades = events[events.asset == asset]
-    ma = portfolio.summary[f"signal_{asset}_ma"]
     fig = figure("Cena sygnałowa", 405)
     fig.update_layout(yaxis=dict(domain=[.22, 1], type="log" if asset == "btc" else "linear"),
                       yaxis2=dict(domain=[0, .14], range=[-.6, 1.6], tickvals=[0, 1],
@@ -139,7 +138,7 @@ def signal_panel(asset, signals, events, portfolio):
     template = ("Tydzień: %{customdata[0]} · dostępne: %{customdata[1]}<br>Cena sygnałowa: %{customdata[2]:,.2f}"
                 "<br>SMA: %{customdata[3]:,.2f} · progi: %{customdata[4]:,.2f} – %{customdata[5]:,.2f}")
     for col, name, color, dash in [
-        ("price", "Cena sygnałowa", INK, "solid"), ("sma", "SMA" + ma, TEAL, "solid"),
+        ("price", "Cena sygnałowa", INK, "solid"), ("sma", sma_label, TEAL, "solid"),
         ("lower_band", "Dolny próg", "#95855b", "dot"), ("upper_band", "Górny próg", "#95855b", "dash"),
     ]:
         line(fig, rows.available_at, rows[col], name, color, template, dash, customdata=info)

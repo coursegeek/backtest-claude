@@ -1,4 +1,4 @@
-# Research 17A.3 · Strategy research explorer
+# Research 17A.4 · Strategy research explorer
 
 Open [the research overview](outputs/explorer/index.html) in Chromium. On first use it shows G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 522 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
 
@@ -21,6 +21,16 @@ Open `research/17_a10_behavior/outputs/explorer/index.html` directly from disk. 
 - On a dashboard, *Strategia*, *Scenariusz* and *Okres historyczny* navigate existing combinations. *Zapis źródłowy* distinguishes equivalent records with different provenance. The chosen date window carries over if it fits the destination. Otherwise the destination opens at its full range. The selectors also carry scale, cursor, automatic Y-axis and marker preferences. *Powrót do wszystkich strategii* opens the index.
 - Expand *Porównanie z portfelem pasywnym* for reported CAGR and maximum drawdown, drawdown reduction, the difference in reported weekly closing NAV, and the final wealth difference on the selected basis. The relative chart shows `100 × (active NAV / passive NAV − 1)` on shared weekly dates. Grid rows with a verified counterpart support a metrics comparison only.
 - [inventory.json](outputs/explorer/inventory.json) retains one ID per source CSV row, the source-relative directory, recorded fields, available files, settings, matching record IDs and conservative equivalence groups. Grid rows carry their own settings and metrics. The experiment’s files are listed separately from evidence attributable to the row.
+
+### Read and filter strategy rules
+
+The line under each strategy name describes its funded assets. *Pokaż opisy strategii* toggles these lines and remembers the choice when browser storage is available. Hover over the name or focus it with the keyboard for the allocation, SMA bands, confirmation lengths, delays, sale fractions and rebalancing policy. Tap *Podgląd* on a touch screen. Escape dismisses the preview. Selecting the name still opens the result. Comparison points and bars also show rule summaries.
+
+Open *Mechanizm działania strategii* near the top of a full or weekly-only dashboard. For a metrics-only result the rules appear directly above the source metadata. OFF and ON have separate thresholds and confirmation counts. A sale fraction applies to the held position for the recorded `sell_fraction_current` action. A zero fraction permits signal calculation without a signal sale. The planned execution week and booked trade week remain separately identified in the full audit charts.
+
+Under *Filtry wyników → Parametry sygnałów*, choose an asset or leave *Dowolne* selected. Combine SMA length, either threshold, either confirmation count, delay and sale fraction. All chosen values must occur together for one funded asset. For walk-forward runs a single selected window must satisfy the combination. Unknown values do not match a numeric filter.
+
+For example, choose *Wszystkie wyniki* and search for `stocks_ma30_conf1`. Its three rows use the same 30-week SMA, one observation for confirmation, one week of delay and a 100% sale. The thresholds are respectively 0%, 2% and 4%. The source grid index identifies the saved row. For walk-forward records the weekly target series supplies allocation values and window selections supply the signal settings. Numeric zero, an unknown value (*brak danych*), an inapplicable setting (*nie dotyczy*) and variation across windows have distinct presentations. See the [17A.4 implementation report](IMPLEMENTATION_REPORT_17A4.md) for source precedence and verification.
 
 ### Save a strategy group
 

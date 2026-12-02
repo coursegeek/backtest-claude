@@ -19,8 +19,6 @@ const allocationModes = {fixed:"Stała", dynamic:"Zmienna", "walk-forward":"Walk
 const levels = {full:"Pełne dane", partial:"Ścieżka tygodniowa", summary:"Tylko metryki"};
 const curatedOrder = ["G", "A05", "A10", "H", "C15", "C20", "C-WF 5Y DD25", "E20"];
 const title = r => r.curated || r.name + (r.grid_index ? " · #" + r.grid_index : "");
-const band = r => ({band:"Pasmo", "signal-only":"Tylko sygnały"}[r.rebalance[0]] || r.rebalance[0] || missing)
-    + (r.rebalance[1] == null ? "" : " " + num(r.rebalance[1]) + " p.p.");
 const weight = (r,a) => r.dynamic ? (r.weights[a].length > 1 ? "Zmienna · " : "") + r.weights[a].map(pct).join(" / ") : pct(r.allocation[a]);
 const cohortLabel = r => [r.period, r.scenario, num(r.capital) + " " + (r.currency || ""), r.tax,
     r.costs.map(num).join("/") + " pb", "grupa "+r.cohort.slice(0,5)].map(v => v || missing).join(" · ");
@@ -30,15 +28,19 @@ function metricColumns() {
   const spec = metricBases[basis];
   return [
     {label:"Strategia", value:title}, ...assets.map((a,i)=>({
-      label:["Akcje","Złoto","BTC"][i], value:r=>r.allocation[a], show:r=>weight(r,a)
+      label:["Akcje","Złoto","BTC"][i], value:r=>r.weights[a].length===1?r.weights[a][0]:null, show:r=>weight(r,a)
     })),
     metric(spec.cagr,"CAGR "+spec.label,pct), metric(spec.drawdown,"Maks. obsunięcie "+spec.label,pct),
     metric(spec.sharpe,"Sharpe "+spec.label), metric(spec.calmar,"Calmar "+spec.label), metric(spec.wealth,spec.wealthLabel+" (PLN)"),
     metric("trade_count","Transakcje tyg."), metric("turnover_annualized","Obrót roczny",pct),
     {label:"Okres",value:r=>r.period}, {label:"Scenariusz",value:r=>r.scenario},
-    {label:"Rebalancing",value:r=>r.rebalance[1],show:band},
+    {label:"Rebalancing",value:r=>r.rules.rebalance.length===1?r.rules.rebalance[0][1]:null,show:r=>policyText(r.rules)},
     ...assets.map((a,i)=>({label:"Sprzedaż · " + ["akcje","złoto","BTC"][i],
-      value:r=>r.signals[a].sell_fraction == null ? null : Number(r.signals[a].sell_fraction), format:pct}))
+      value:r=>{
+        const values=new Set(r.rules.profiles[a]?.map(p=>p.sell_fraction));
+        return values.size===1?[...values][0]:null;
+      },show:r=>r.rules.profiles[a]?choices(r.rules.profiles[a].map(p=>p.sell_fraction),rulePct):
+        (r.weights[a].length?"nie dotyczy":ruleMissing)}))
   ];
 }
 const filterFields = {
@@ -65,6 +67,7 @@ function inspect(id, scroll=true) {
   el("reason").textContent = r.grid_index ?
     "Wiersz tabeli optymalizacji. Brak przypisanej do tego wariantu historii tygodniowej, sygnałów i transakcji." :
     "Zachowano metryki zbiorcze. Zestaw plików potrzebny do otwarcia wykresów tygodniowych jest niepełny.";
+  renderRules(el("ruleDetails"),r.rules);
   el("metadata").replaceChildren();
   const data = [["Eksperyment",r.experiment],["Źródło",r.source+"/"+r.file+" · wiersz "+r.row],
     ["Identyfikator",r.id],["Scenariusz",r.scenario],["Okres",r.period],["Rodzina",r.family],
@@ -98,10 +101,12 @@ function display(c,r) {
   return c.format ? c.format(v) : v ?? missing;
 }
 function renderTable() {
+  closePreview();
+  const matchesSignal=signalPredicate();
   const text = el("search").value.trim().toLocaleLowerCase("pl");
   const scope=el("scope").value, custom=customGroups.find(g=>g.id===scope);
   const members=new Set(custom?.members);
-  visibleRows = rows.filter(r => (custom ? members.has(r.id) : scope === "all" || r.curated) &&
+  visibleRows = rows.filter(r => matchesSignal(r) && (custom ? members.has(r.id) : scope === "all" || r.curated) &&
     (!text || [title(r),r.name,r.label,r.source].some(t=>t.toLocaleLowerCase("pl").includes(text))) &&
     Object.entries(filterFields).every(([key,read])=>{
       const v=el(key).value;
@@ -137,13 +142,22 @@ function renderTable() {
       for (const [i,c] of columns.entries()) {
         const cell=row.insertCell();
         if (i) {cell.textContent=display(c,r);continue;}
-        cell.className="name";
+        cell.className="strategy-cell";
+        const name=ruleElement("span");name.className="name";
         const link=document.createElement(r.page?"a":"button");
         if (r.page) link.href=basisLink(r.page,basis); else link.onclick=()=>inspect(r.id);
-        link.textContent=title(r); link.title=r.source;
+        link.textContent=title(r);link.dataset.preview="";name.append(link);
+        const preview=ruleElement("button","Podgląd");preview.className="preview-button";preview.dataset.preview="";
+        preview.setAttribute("aria-label","Podgląd reguł · "+title(r));
+        cell.append(name,preview);
+        const lines=ruleLines(r.rules,true);
+        if(r.rules.scan && r.rules.scan.kind!=="threshold-scan" && r.rules.scan.kind!=="delay-scan") lines.push(scanText(r.rules));
+        for(const text of lines) {
+          const subtitle=ruleElement("small",text);subtitle.className="subtitle";cell.append(subtitle);
+        }
         const note=document.createElement("small");
         note.textContent=levels[r.detail]+" · "+(allocationModes[r.allocation_mode] || missing)+(r.equivalent_ids.length?" · zapis równoważny":"");
-        cell.append(link,note);
+        cell.append(note);
       }
       fragment.append(row);
     }
@@ -199,7 +213,7 @@ for (const [key,read] of Object.entries(filterFields)){
 el("filterPanel").open = matchMedia("(min-width:750px)").matches;
 el("scope").onchange=()=>{if(el("scope").value==="all")el("filterPanel").open=true;applyScope(true);};
 el("search").oninput=renderTable;el("cohort").onchange=renderComparison;
-el("clear").onclick=()=>{for(const key of [...Object.keys(filterFields),"search"])el(key).value="";renderTable();};
+el("clear").onclick=()=>{for(const key of [...Object.keys(filterFields),"search","signalAsset",...signalFields.map(([k])=>"filter_"+k)])el(key).value="";renderTable();};
 el("selectVisible").onclick=()=>{
   for(const r of visibleRows){selected.add(r.id);deselectedMembers.delete(r.id);}
   renderTable();
@@ -219,4 +233,11 @@ el("basis").onchange=()=>{
 const savedScale=readSetting("scale");
 el("scaleMode").value=["zero","manual"].includes(savedScale)?savedScale:"auto";
 refreshGroupMenus(readSetting("scope"));
+setupSignalFilters();setupPreview();
+el("subtitles").checked=readSetting("subtitles")!==false;
+el("results").classList.toggle("hide-subtitles",!el("subtitles").checked);
+el("subtitles").onchange=()=>{
+  el("results").classList.toggle("hide-subtitles",!el("subtitles").checked);
+  writeSetting("subtitles",el("subtitles").checked);
+};
 setupGroupControls();setupAxes();drawHeader();applyScope(true);

@@ -41,14 +41,6 @@ def rebalance_cards(rows):
     return "".join(cards) or "<p>Brak korekt wag w tym okresie.</p>"
 
 
-def signal_caption(p, asset):
-    def parameter(name):
-        return p.summary[f"signal_{asset}_{name}"]
-    return (f"SMA{escape(parameter('ma'))} · próg dolny −{pl_number(100*float(parameter('threshold_off')), 1)}% "
-            f"· górny +{pl_number(100*float(parameter('threshold_on')), 1)}% · "
-            f"sprzedawana część pozycji {pl_number(100*float(parameter('sell_fraction')), 0)}%")
-
-
 def comparison_stats(active, passive):
     def metric(summary, key, factor):
         value = summary.get(key)
@@ -87,6 +79,12 @@ def comparison_table(stats, name, weekly):
 
 
 def render_dashboard(active, benchmark, signals, events, rebalances, summary, inception, entry=None, metrics_reference=None):
+    if entry:
+        rules = entry["rules"]
+    else:
+        from research_inventory import directory_records
+        source = active.source.path
+        rules = next(r["rules"] for r in directory_records(source.parent, source) if r["file"] == "summary.csv")
     weeks = active.weekly.week_key
     starts, ends = [weeks.min()], [weeks.max()]
     if signals is not None and len(signals):
@@ -105,7 +103,9 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
     if signals is not None:
         for asset in ASSETS:
             if asset in set(signals.asset):
-                figures[asset] = signal_panel(asset, signals, events, active)
+                lengths = {p["ma"] for p in rules["profiles"].get(asset, [])}
+                length = next(iter(lengths)) if len(lengths) == 1 else None
+                figures[asset] = signal_panel(asset, signals, events, f"SMA{length:g}" if length is not None else "SMA")
     figures["composition"] = composition(active)
     if events is not None:
         figures.update(rebalance=rebalance_chart(rebalances), timeline=timeline(events))
@@ -167,10 +167,13 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
                     if entry else "<script>" + (HERE / "dashboard.js").read_text(encoding="utf-8") + "</script>"),
         "PAYLOAD": encoded,
         "UNKNOWN": "<p>Nieznane powody transakcji: " + escape(", ".join(unknown)) + "</p>" if unknown else "",
-        **{asset.upper(): (signal_caption(active, asset) if asset in figures else "") for asset in ASSETS},
+        "RULE_CSS": (HERE / "rules.css").read_text(),
+        "RULE_DATA": json.dumps(rules, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c"),
     }
     slots["RUNTIME"] = (('<script src="../assets/metrics.js"></script>' if entry else
                          '<script>' + (HERE / "metrics.js").read_text(encoding="utf-8") + '</script>') + slots["RUNTIME"])
+    slots["RUNTIME"] += ('<script src="../assets/strategy_rules.js"></script>' if entry else
+                         '<script>' + (HERE / "strategy_rules.js").read_text() + '</script>')
     template = (HERE / "dashboard_template.html").read_text(encoding="utf-8")
     sections = {*figures, *(["events"] if events is not None else [])}
     template = re.sub(r"<!-- IF (\w+) -->(.*?)<!-- END \1 -->",
