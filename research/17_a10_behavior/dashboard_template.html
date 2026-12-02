@@ -51,7 +51,7 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 </head>
 <body>
 <header><div class="intro"><div><h1>{{NAME}}</h1><p>Zachowanie portfela · {{TARGETS}}</p></div><div class="statline"><strong>{{DATES}}</strong>{{WEEKS}} tygodni obserwacji</div></div></header>
-<nav aria-label="Sekcje raportu"><div><a href="#wynik">Wynik</a><a href="#sygnaly">Sygnały</a><a href="#sklad">Skład</a><a href="#korekty">Korekty wag</a><a href="#os">Oś transakcji</a><a href="#rejestr">Rejestr</a></div></nav>
+<nav aria-label="Sekcje raportu"><div><a href="#wynik">Wynik</a>{{ATTRIBUTION_LINK}}<a href="#sygnaly">Sygnały</a><a href="#sklad">Skład</a><a href="#korekty">Korekty wag</a><a href="#os">Oś transakcji</a><a href="#rejestr">Rejestr</a></div></nav>
 <main>
 {{NAVIGATION}}
 <div class="metrics">
@@ -59,7 +59,7 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 <div class="metric"><span>Majątek po podatku</span><strong>{{TERMINAL}}</strong><small>PLN · po rozliczeniu końcowym</small></div>
 <div class="metric"><span>Transakcje portfela</span><strong>{{TRADES}}</strong><small>w ścieżce tygodniowej · {{TERMINAL_COUNT}} w rozliczeniu</small></div></div>
 <p id="renderError" role="alert" hidden></p>
-<section id="mechanizm"><details><summary style="font:normal 25px Georgia,serif">Mechanizm działania strategii</summary><div id="ruleDetails" class="rule-details"></div></details></section>
+{{STANDALONE_LINK}}<section id="mechanizm"><details><summary style="font:normal 25px Georgia,serif">Mechanizm działania strategii</summary><div id="ruleDetails" class="rule-details"></div></details></section>
 <script type="application/json" id="ruleData">{{RULE_DATA}}</script>
 <section class="controls" aria-label="Ustawienia wykresów">
 <h2>Zakres wykresów</h2>
@@ -82,6 +82,7 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 <div class="subhead"><p>NAV, jego obsunięcie i względna przewaga pochodzą z raportowanej ścieżki tygodniowej, niezależnie od podstawy metryk. {{EXECUTIONS}}</p>
 <label class="scale">Skala NAV <select id="navScale"><option value="linear">Skala liniowa</option><option value="log">Skala logarytmiczna</option></select></label></div>{{BENCHMARK}}
 <div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div>{{COMPARISON}}</details>
+{{ATTRIBUTION}}
 <!-- IF stocks --><details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p data-signal-caption="stocks"></p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details><!-- END stocks -->
 <!-- IF btc --><details class="panel" id="btcPanel" open><summary>Sygnały BTC</summary>
 <div class="subhead"><p data-signal-caption="btc"></p><label class="scale">Skala ceny <select id="btcScale"><option value="log">Skala logarytmiczna</option><option value="linear">Skala liniowa</option></select></label></div>

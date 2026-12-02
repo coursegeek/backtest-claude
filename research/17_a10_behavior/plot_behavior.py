@@ -78,7 +78,24 @@ def comparison_table(stats, name, weekly):
             + chart + '</details>')
 
 
-def render_dashboard(active, benchmark, signals, events, rebalances, summary, inception, entry=None, metrics_reference=None):
+def local_attribution_link(output_dir, active):
+    """Optional navigation from a standalone export to its adjacent explorer."""
+    for saved in sorted((output_dir / "explorer/attribution").glob("*/attribution_summary.json")):
+        try:
+            evidence = json.loads(saved.read_text())["sources"]["SB"]
+            matches = ((HERE.parent / evidence["source"]).resolve() == active.source.path
+                       and evidence["source_files_sha256"]["summary.csv"] == active.source.hashes["summary.csv"]
+                       and re.fullmatch(r"[a-f0-9]{24}", evidence["id"]))
+        except (KeyError, OSError, TypeError, ValueError):
+            continue
+        target = f'explorer/runs/{evidence["id"]}.html'
+        if matches and (output_dir / target).is_file():
+            return f'<p><a href="{target}#signal-effectiveness">Skuteczność sygnałów · otwórz w eksploratorze</a></p>'
+    return ""
+
+
+def render_dashboard(active, benchmark, signals, events, rebalances, summary, inception, entry=None, metrics_reference=None,
+                     attribution=None, standalone_link=""):
     if entry:
         rules = entry["rules"]
     else:
@@ -141,6 +158,12 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
                "categories": categories, "isA10": "a10_reference" in validation,
                "figures": {k: json.loads(fig.to_json()) for k, fig in figures.items()},
                "events": json.loads(events.to_json(orient="records")) if events is not None else []}
+    attribution_html = ""
+    if attribution:
+        from attribution_view import attribution_panel
+        attribution_figures, attribution_html = attribution_panel(attribution)
+        payload["figures"].update({k: json.loads(fig.to_json()) for k, fig in attribution_figures.items()})
+        payload["attribution"] = {k: attribution[0][k] for k in ("initial_nav", "metrics")}
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
     library = '<script>' + get_plotlyjs() + '</script>' if not entry else '<script src="../assets/plotly.js"></script>'
     navigation = ""
@@ -158,7 +181,8 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
         "WEEKS": str(len(weeks)), "NAV": pl_number(active.weekly.nav_end.iloc[-1]),
         "TERMINAL": pl_number(active.terminal["after_tax_terminal_wealth"]), "BENCHMARK": "<small>" + benchmark_info + "</small>",
         "TRADES": active.summary["trade_count"], "TERMINAL_COUNT": active.summary["terminal_trade_count"],
-        "COMPARISON": comparison,
+        "COMPARISON": comparison, "ATTRIBUTION": attribution_html, "STANDALONE_LINK": standalone_link,
+        "ATTRIBUTION_LINK": '<a href="#signal-effectiveness">Skuteczność sygnałów</a>' if attribution else "",
         "EXECUTIONS": ("Symbole grupują wykonania według tygodnia i powodu." if events is not None else
                        "Zachowano ścieżkę tygodniową. Brak pełnych dzienników sygnałów i transakcji."),
         "CARDS": rebalance_cards(rebalances) if rebalances is not None else "", "LIBRARY": library,
@@ -172,6 +196,8 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
     }
     slots["RUNTIME"] = (('<script src="../assets/metrics.js"></script>' if entry else
                          '<script>' + (HERE / "metrics.js").read_text(encoding="utf-8") + '</script>') + slots["RUNTIME"])
+    if attribution:
+        slots["RUNTIME"] = '<script src="../assets/attribution.js"></script>' + slots["RUNTIME"]
     slots["RUNTIME"] += ('<script src="../assets/strategy_rules.js"></script>' if entry else
                          '<script>' + (HERE / "strategy_rules.js").read_text() + '</script>')
     template = (HERE / "dashboard_template.html").read_text(encoding="utf-8")
@@ -199,7 +225,8 @@ def generate(run_dir, benchmark_dir, output_dir, inception=True, png=False):
         if pair[0]["benchmark"] != pair[1]["id"] or pair[1]["detail"] == "summary":
             raise ValueError("Incompatible passive benchmark or missing evidence for a weekly comparison")
     active, benchmark, signals, events, rebalances, summary = analyze(run_dir, benchmark_dir)
-    nav, html = render_dashboard(active, benchmark, signals, events, rebalances, summary, inception)
+    nav, html = render_dashboard(active, benchmark, signals, events, rebalances, summary, inception,
+                                 standalone_link=local_attribution_link(output_dir, active))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "dashboard.html").write_text(html, encoding="utf-8")
     events.to_csv(output_dir / "transaction_events.csv", index=False)

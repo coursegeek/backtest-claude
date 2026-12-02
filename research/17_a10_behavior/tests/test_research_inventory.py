@@ -26,7 +26,11 @@ def inventory():
 
 
 def test_recursive_inventory_and_provenance(inventory):
-    assert len({r["id"] for r in inventory}) == len(inventory) == 522
+    assert len({r["id"] for r in inventory}) == len(inventory) == 524
+    added = [r for r in inventory if r["experiment"] == "17b1_signal_attribution"]
+    assert {r["name"] for r in added if r["detail"] == "full"} == {"A10_STOCKS_ONLY", "A10_BTC_ONLY"}
+    inventory = [r for r in inventory if r["experiment"] != "17b1_signal_attribution"]
+    assert len(inventory) == 522
     assert Counter(r["detail"] for r in inventory) == {"full":106, "partial":65, "summary":351}
     assert len({r["experiment"] for r in inventory}) == 18
     assert {r["curated"] for r in inventory if r["curated"]} == set(CURATED.values())

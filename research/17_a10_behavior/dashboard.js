@@ -4,7 +4,7 @@ const el = id => document.getElementById(id);
 const report = JSON.parse(el("analysis").textContent);
 const plots = Object.keys(report.figures).map(el);
 const panels = [...document.querySelectorAll("details.panel")];
-const scaledPlots = new Set(["nav", "drawdown", "relative", "stocks", "btc", "gold"]);
+const scaledPlots = new Set(["nav", "drawdown", "relative", "signalNav", "signalDrawdown", "signalRelative", "signalShapley", "stocks", "btc", "gold"]);
 const enabled = new Map(Object.entries(report.categories).map(([key, cat]) => [key, cat.visible]));
 const format = new Intl.NumberFormat("pl-PL", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const names = {stocks:"Akcje", gold:"Złoto", btc:"BTC", sell:"Sprzedaż", buy:"Kupno", weekly:"Tygodniowa", terminal:"Końcowa"};
@@ -41,6 +41,7 @@ function extent(data, range, logarithmic) {
 function setRange(range, preset = null) {
   if (!(millis(range[0]) < millis(range[1]))) return;
   sharedRange = range.slice();
+  if (report.attribution) updateSignalPeriod(report, range);
   el("chartFrom").value = dateLabel(millis(range[0]));
   el("chartTo").value = dateLabel(millis(range[1]));
   el("year").value = preset === el("year") ? range[0].slice(0, 4) : "";
@@ -128,7 +129,8 @@ async function draw(plot) {
   if (!state.created) {
     fig.layout.xaxis.range = sharedRange.slice();
     await Plotly.newPlot(plot, fig.data, fig.layout, {
-      responsive:false, displayModeBar:false, showLink:false, displaylogo:false, doubleClick:false
+      responsive:false, displayModeBar:false, showLink:false, displaylogo:false, doubleClick:false,
+      showTips:!plot.closest("#signal-effectiveness")
     });
     attachCursor(plot);
     plot.on("plotly_relayout", event => sync(plot, event));
@@ -359,5 +361,6 @@ if (el("basis")) el("basis").onchange = () => {
 if (el("rejestr")) setupTable();
 setupPeriods();
 setupControls();
+if (report.attribution) setupSignalAttribution(report);
 const initialRange = el("switcher") ? setupNavigation(report, () => sharedRange) : null;
 setRange(initialRange || report.range, initialRange ? null : el("resetRange"));

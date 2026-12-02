@@ -3,11 +3,14 @@
 import argparse
 from collections import Counter, defaultdict
 import json
+from html import escape
 from pathlib import Path
+import re
 import shutil
 
 from plotly.offline import get_plotlyjs
 
+from attribution import analyze_set, export_set
 from behavior_data import analyze, load_portfolio
 from plot_behavior import HERE, comparison_stats, render_dashboard
 from research_inventory import CURATED, discover, match_benchmarks
@@ -26,12 +29,26 @@ def build(root, output):
         raise ValueError("Duplicate inventory identifier")
     match_benchmarks(records)
     by_id = {r["id"]: r for r in records}
+    analyses, links = {}, []
+    for definition in sorted(root.rglob("attribution_set.json")):
+        spec = json.loads(definition.read_text())
+        if not re.fullmatch(r"[a-z0-9_-]+", spec["id"]):
+            raise ValueError(f"Invalid attribution set ID in {definition}")
+        result = analyze_set(root, spec, by_id)
+        result[0]["definition"] = str(definition.relative_to(root))
+        target = spec["variants"]["SB"]["id"]
+        if target in analyses or any(a[0]["set_id"] == spec["id"] for a in analyses.values()):
+            raise ValueError(f"Duplicate attribution set or host dashboard: {definition}")
+        analyses[target] = result
+        links.append(f'<a href="runs/{target}.html#signal-effectiveness">Skuteczność sygnałów · {escape(spec["label"])}</a>')
+    for analysis in analyses.values():
+        export_set(output, analysis)
     assets, pages = output / "assets", output / "runs"
     assets.mkdir(parents=True, exist_ok=True)
     pages.mkdir(exist_ok=True)
     (assets / "plotly.js").write_text(get_plotlyjs(), encoding="utf-8")
     for filename in ("dashboard.js", "navigation.js", "overview.js", "metrics.js", "strategy_groups.js", "comparison_axes.js",
-                     "strategy_rules.js", "rule_controls.js"):
+                     "strategy_rules.js", "rule_controls.js", "attribution.js"):
         shutil.copyfile(HERE / filename, assets / filename)
     for r in records:
         reference = by_id.get(r["benchmark"])
@@ -46,7 +63,8 @@ def build(root, output):
         else:
             parts = (load_portfolio(path, detailed=False), load_portfolio(bench, detailed=False) if bench else None,
                      None, None, None, None)
-        _, html = render_dashboard(*parts, inception=True, entry=r, metrics_reference=reference)
+        _, html = render_dashboard(*parts, inception=True, entry=r, metrics_reference=reference,
+                                   attribution=analyses.get(r["id"]))
         r["page"] = "runs/" + r["id"] + ".html"
         (output / r["page"]).write_text(html, encoding="utf-8")
 
@@ -69,6 +87,7 @@ def build(root, output):
     (assets / "registry.js").write_text("window.strategyPages=" + packed(registry) + ";", encoding="utf-8")
     (output / "inventory.json").write_text(packed(records) + "\n", encoding="utf-8")
     template = (HERE / "overview.html").read_text(encoding="utf-8")
+    template = template.replace("{{ATTRIBUTION_LINKS}}", " ".join(links))
     (output / "index.html").write_text(template.replace("{{RULE_CSS}}", (HERE / "rules.css").read_text()).replace("{{ROWS}}", packed(overview)), encoding="utf-8")
     return records
 

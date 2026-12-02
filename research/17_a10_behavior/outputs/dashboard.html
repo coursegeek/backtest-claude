@@ -3951,7 +3951,7 @@ return Plotly;
 <div class="metric"><span>Majątek po podatku</span><strong>3 097 589,94</strong><small>PLN · po rozliczeniu końcowym</small></div>
 <div class="metric"><span>Transakcje portfela</span><strong>30</strong><small>w ścieżce tygodniowej · 2 w rozliczeniu</small></div></div>
 <p id="renderError" role="alert" hidden></p>
-<section id="mechanizm"><details><summary style="font:normal 25px Georgia,serif">Mechanizm działania strategii</summary><div id="ruleDetails" class="rule-details"></div></details></section>
+<p><a href="explorer/runs/c90658ee66153862120315c5.html#signal-effectiveness">Skuteczność sygnałów · otwórz w eksploratorze</a></p><section id="mechanizm"><details><summary style="font:normal 25px Georgia,serif">Mechanizm działania strategii</summary><div id="ruleDetails" class="rule-details"></div></details></section>
 <script type="application/json" id="ruleData">{"profiles": {"stocks": [{"ma": 40.0, "threshold_off": 0.02, "threshold_on": 0.02, "confirm_off": 1.0, "confirm_on": 1.0, "delay": 1.0, "sell_fraction": 0.5, "risk_off_action": "sell_fraction_current", "risk_off_target": "rf_reserve_by_asset"}], "gold": [{"ma": 50.0, "threshold_off": 0.0, "threshold_on": 0.0, "confirm_off": 4.0, "confirm_on": 4.0, "delay": 1.0, "sell_fraction": 0.0, "risk_off_action": "sell_fraction_current", "risk_off_target": "rf_reserve_by_asset"}], "btc": [{"ma": 50.0, "threshold_off": 0.04, "threshold_on": 0.04, "confirm_off": 1.0, "confirm_on": 1.0, "delay": 1.0, "sell_fraction": 1.0, "risk_off_action": "sell_fraction_current", "risk_off_target": "rf_reserve_by_asset"}]}, "weights": {"stocks": [0.6], "gold": [0.3], "btc": [0.1], "rf": [0.0]}, "allocation_mode": "fixed", "rebalance": [["band", 15.0]], "periods": [], "initial": "reconstruct_history", "frequency": "weekly", "costs": [10.0, 5.0], "scan": null, "optimization": null, "name": "FIXED_A_defensive_BTC10"}</script>
 <section class="controls" aria-label="Ustawienia wykresów">
 <h2>Zakres wykresów</h2>
@@ -3974,6 +3974,7 @@ return Plotly;
 <div class="subhead"><p>NAV, jego obsunięcie i względna przewaga pochodzą z raportowanej ścieżki tygodniowej, niezależnie od podstawy metryk. Symbole grupują wykonania według tygodnia i powodu.</p>
 <label class="scale">Skala NAV <select id="navScale"><option value="linear">Skala liniowa</option><option value="log">Skala logarytmiczna</option></select></label></div><small>Pasywny po rozliczeniu: 3 000 280,41 PLN</small>
 <div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div><details id="comparison" class="comparison"><summary>Porównanie z portfelem pasywnym</summary><p>Portfel pasywny · A_defensive_passive_2018_2026_BTC100</p><label>Podstawa metryk <select id="basis"><option value="net">Netto</option><option value="pre">Przed podatkiem</option></select></label><small id="storageNote" role="status"></small><div id="benchmarkValues" class="tablebox"></div><script type="application/json" id="benchmarkStats">{"cagr": [16.158166685956978, 15.96009423268887, 0.1980724532681073], "after_tax_cagr": [14.074452960645667, 13.651170074597484, 0.42328288604818276], "max_drawdown": [20.396964433924726, 32.82218095827292, -12.42521652434819], "after_tax_max_drawdown": [20.865605755255125, 32.98800833511466, -12.122402579859532], "sharpe": [0.9662128930161767, 0.8021470588208385, 0.16406583419533827], "after_tax_sharpe": [0.9426402645187743, 0.8031841915695445, 0.1394560729492298], "calmar": [0.7921848733080263, 0.48625940649645, 0.30592546681157634], "after_tax_calmar": [0.6745288454949809, 0.413822196718262, 0.26070664877671895], "pre_terminal_nav": [3382761.385492958, 3420036.99298158, -37275.60748862196], "final_wealth_pre_tax": [3618446.14192352, 3565810.0465706233, 52636.09535289649], "after_tax_terminal_wealth": [3097589.942479642, 3000280.4123554565, 97309.5301241856], "reduction_pp": 12.42521652434819, "reduction_pct": 37.856157517821444, "after_tax_reduction_pp": 12.122402579859532, "after_tax_reduction_pct": 36.74790686576743}</script><h3>Względna przewaga tygodniowego NAV</h3><div class="relative-chart" id="relative"></div></details></details>
+
 <details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p data-signal-caption="stocks"></p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details>
 <details class="panel" id="btcPanel" open><summary>Sygnały BTC</summary>
 <div class="subhead"><p data-signal-caption="btc"></p><label class="scale">Skala ceny <select id="btcScale"><option value="log">Skala logarytmiczna</option><option value="linear">Skala liniowa</option></select></label></div>
@@ -4084,7 +4085,7 @@ const el = id => document.getElementById(id);
 const report = JSON.parse(el("analysis").textContent);
 const plots = Object.keys(report.figures).map(el);
 const panels = [...document.querySelectorAll("details.panel")];
-const scaledPlots = new Set(["nav", "drawdown", "relative", "stocks", "btc", "gold"]);
+const scaledPlots = new Set(["nav", "drawdown", "relative", "signalNav", "signalDrawdown", "signalRelative", "signalShapley", "stocks", "btc", "gold"]);
 const enabled = new Map(Object.entries(report.categories).map(([key, cat]) => [key, cat.visible]));
 const format = new Intl.NumberFormat("pl-PL", {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const names = {stocks:"Akcje", gold:"Złoto", btc:"BTC", sell:"Sprzedaż", buy:"Kupno", weekly:"Tygodniowa", terminal:"Końcowa"};
@@ -4121,6 +4122,7 @@ function extent(data, range, logarithmic) {
 function setRange(range, preset = null) {
   if (!(millis(range[0]) < millis(range[1]))) return;
   sharedRange = range.slice();
+  if (report.attribution) updateSignalPeriod(report, range);
   el("chartFrom").value = dateLabel(millis(range[0]));
   el("chartTo").value = dateLabel(millis(range[1]));
   el("year").value = preset === el("year") ? range[0].slice(0, 4) : "";
@@ -4208,7 +4210,8 @@ async function draw(plot) {
   if (!state.created) {
     fig.layout.xaxis.range = sharedRange.slice();
     await Plotly.newPlot(plot, fig.data, fig.layout, {
-      responsive:false, displayModeBar:false, showLink:false, displaylogo:false, doubleClick:false
+      responsive:false, displayModeBar:false, showLink:false, displaylogo:false, doubleClick:false,
+      showTips:!plot.closest("#signal-effectiveness")
     });
     attachCursor(plot);
     plot.on("plotly_relayout", event => sync(plot, event));
@@ -4439,6 +4442,7 @@ if (el("basis")) el("basis").onchange = () => {
 if (el("rejestr")) setupTable();
 setupPeriods();
 setupControls();
+if (report.attribution) setupSignalAttribution(report);
 const initialRange = el("switcher") ? setupNavigation(report, () => sharedRange) : null;
 setRange(initialRange || report.range, initialRange ? null : el("resetRange"));
 </script><script>"use strict";

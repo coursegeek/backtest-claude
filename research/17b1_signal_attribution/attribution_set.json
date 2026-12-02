@@ -1,0 +1,20 @@
+{
+  "id": "a10",
+  "label": "A10",
+  "components": ["stocks", "btc"],
+  "enabled_fractions": {"stocks": 0.5, "btc": 1.0},
+  "weights": {"stocks": 0.6, "gold": 0.3, "btc": 0.1, "rf": 0},
+  "rebalance": ["band", 15],
+  "variants": {
+    "P": {"source": "13_btc_return_scenarios/runs/20261130T183252_A_defensive_passive_2018_2026_BTC100", "id": "b92a7df655193c5cf12e92f4"},
+    "S": {"source": "17b1_signal_attribution/runs/20261202T125657_A10_STOCKS_ONLY", "id": "d774473f875605b2d2b4a670"},
+    "B": {"source": "17b1_signal_attribution/runs/20261202T125657_A10_BTC_ONLY", "id": "e9be905813f62f77af064336"},
+    "SB": {"source": "15c_fixed_benchmarks/runs/20261201T105634_FIXED_A_defensive_BTC10", "id": "c90658ee66153862120315c5"}
+  },
+  "engine": {
+    "spec_version": "3.1",
+    "work/src": "edf9aa50eb57432cf3d19ea1836b40d54693a7af",
+    "work/backtest.py": "c83fb5252235f553b46923a1733b6e976275086e",
+    "verified_commits": ["957925c2edca27319afdd6abc3c25565f1573739", "92e225748704e88977c110700fac56de5fd992f4", "8ab44272f9ee9b1edc72b48d2d5a42cd26c65a95"]
+  }
+}

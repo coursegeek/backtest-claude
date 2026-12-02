@@ -1,6 +1,6 @@
-# Research 17A.4 · Strategy research explorer
+# Strategy Research Explorer · Research 17B.1
 
-Open [the research overview](outputs/explorer/index.html) in Chromium. On first use it shows G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 522 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
+Open [the research overview](outputs/explorer/index.html) in Chromium. On first use it shows G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 524 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
 
 ## Generate the research explorer
 
@@ -12,6 +12,18 @@ python research/17_a10_behavior/build_explorer.py
 ```
 
 Open `research/17_a10_behavior/outputs/explorer/index.html` directly from disk. To move it, copy the entire `explorer/` directory, including `assets/` and `runs/`. The generated bundle is ignored by Git. A fresh checkout needs one local build. Use `--research-dir` to change the source tree and `--output-dir` for another bundle location. Generation reads saved results and embeds compressed plot data with a shared local copy of Plotly. Chromium decompresses each page in memory without an HTTP server.
+
+### A10 signal effectiveness
+
+Open *Skuteczność sygnałów · A10* in the overview, or *Skuteczność sygnałów* on the A10 explorer dashboard. The report compares four saved runs with the same allocation, calendar, inputs, engine, costs, tax settings and rebalancing. P has no signal-driven sales, S enables stock sales, B enables BTC sales and SB enables both. All four have zero gold signal sales. Each variant links to its ordinary strategy dashboard. The standalone A10 export also offers a link when regenerated alongside its matching explorer bundle.
+
+The comparison uses reported **net** metrics throughout. Weekly NAV ends before terminal settlement. The annual and selected-range tables begin at the first included week’s opening NAV and use it as the initial drawdown peak. The four time-series charts follow the dashboard’s date controls and zoom. The panel includes shortcuts for February–July 2020, calendar 2022 and calendar 2023. A percentage-point return difference and a relative growth difference are reported separately.
+
+Each Shapley contribution averages the component’s marginal effect with the other component off and on. The interaction is already divided equally between the two contributions. Positive drawdown protection means a smaller maximum loss. The weekly Shapley chart shows the cumulative NAV difference at each date. The results describe these historical simulations.
+
+The build discovers explicit `attribution_set.json` definitions under the research root. Each references a full summary record by its stable ID and source path. An incomplete or incompatible definition stops generation. Other records retain their ordinary dashboards. A source tree with no definitions builds the ordinary explorer. For a new two-component set, identify all four masks, the exact weights and policy, enabled sale fractions, and verified clean engine revisions. A three-component analysis requires all eight masks and a separate three-player calculation.
+
+The generated [summary and provenance](outputs/explorer/attribution/a10/attribution_summary.json), [weekly series](outputs/explorer/attribution/a10/attribution_weekly.csv) and [annual results](outputs/explorer/attribution/a10/attribution_annual.csv) live inside the ignored explorer bundle. The [17B.1 report](IMPLEMENTATION_REPORT_17B1.md) documents formulas, results, source validation and browser checks.
 
 ### Find and compare strategies
 
