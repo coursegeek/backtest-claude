@@ -53,6 +53,10 @@ def test_local_strategy_explorer(width):
             assert page.locator("#chartFrom").input_value()=="2023-01-01"
             assert page.locator("#chartTo").input_value()=="2023-12-31"
             assert page.locator("#navScale").input_value()=="log" and not page.locator("#cursorEnabled").is_checked()
+            if label=="A05":
+                page.locator("#strategyStats summary").click()
+                assert "Majątek po rozliczeniu netto" in page.locator("#benchmarkValues").inner_text()
+                assert page.locator("#benchmarkValues thead th").count()==2
             if label in ("G","H"):
                 assert page.locator("#btcPanel").count()==0 and page.locator("#body tr").count()>0
             if label=="C-WF 5Y DD25":
@@ -72,7 +76,8 @@ def test_local_strategy_explorer(width):
         page.get_by_role("link", name="Powrót do wszystkich strategii").click()
         page.locator("#scope").select_option("all")
         assert table.count()==len(rows)
-        page.get_by_role("button",name="CAGR",exact=True).click()
+        page.locator("#basis").select_option("pre")
+        page.get_by_role("button",name="CAGR przed podatkiem",exact=True).click()
         grouped = page.locator("#results").evaluate("""body => {
           const values=new Map(JSON.parse(document.querySelector('#inventory').textContent).map(r=>[r.id,r]));
           const groups={};
@@ -92,6 +97,7 @@ def test_local_strategy_explorer(width):
         assert "grid_results.csv" in page.locator("#metadata").inner_text()
         table.first.locator("input").check()
         assert page.locator("#wealth").evaluate("p=>p.data[0].y.length")==1
+        page.locator("#scaleMode").select_option("zero")
         page.locator("#wealth .barlayer .point path").first.click(force=True)
         assert page.locator("#evidence").is_visible()
         page.locator("#clear").click()

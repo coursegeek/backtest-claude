@@ -1,6 +1,6 @@
-# Research 17A.2 · Strategy research explorer
+# Research 17A.3 · Strategy research explorer
 
-Open [the research overview](outputs/explorer/index.html) in Chromium. It starts with G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 522 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
+Open [the research overview](outputs/explorer/index.html) in Chromium. On first use it shows G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 522 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
 
 ## Generate the research explorer
 
@@ -17,10 +17,28 @@ Open `research/17_a10_behavior/outputs/explorer/index.html` directly from disk. 
 
 - Filter by experiment, family, exact historical period, BTC scenario, active/passive status, allocation mode or individual target weights. For walk-forward runs the weight filters use the values actually observed in weekly records.
 - Click a column heading to sort, then click again to reverse the order. The table keeps periods, market inputs, capital, costs and taxes in separate comparison groups. Zero-BTC controls form their own group. Missing values appear as an em dash.
-- Check rows to compare them. Select a group for the return/drawdown scatter and the Sharpe, Calmar and settled-wealth charts. Clicking a point, bar or strategy opens its saved result. Full dashboards include the audit panels. Weekly-only dashboards show NAV, drawdown and composition. A grid or summary-only row opens its metrics, source directory, CSV row and evidence list.
+- Check rows to compare them. Select a group for the return/drawdown scatter and the Sharpe, Calmar and final-wealth charts for the selected metric basis. Clicking a point, bar or strategy opens its saved result. Full dashboards include the audit panels. Weekly-only dashboards show NAV, drawdown and composition. A grid or summary-only row opens its metrics, source directory, CSV row and evidence list.
 - On a dashboard, *Strategia*, *Scenariusz* and *Okres historyczny* navigate existing combinations. *Zapis źródłowy* distinguishes equivalent records with different provenance. The chosen date window carries over if it fits the destination. Otherwise the destination opens at its full range. The selectors also carry scale, cursor, automatic Y-axis and marker preferences. *Powrót do wszystkich strategii* opens the index.
-- Expand *Porównanie z portfelem pasywnym* for reported CAGR and maximum drawdown, drawdown reduction, the difference in weekly closing NAV and the difference in after-tax settlement. The relative chart shows `100 × (active NAV / passive NAV − 1)` on shared weekly dates. Grid rows with a verified counterpart support a metrics comparison only.
+- Expand *Porównanie z portfelem pasywnym* for reported CAGR and maximum drawdown, drawdown reduction, the difference in reported weekly closing NAV, and the final wealth difference on the selected basis. The relative chart shows `100 × (active NAV / passive NAV − 1)` on shared weekly dates. Grid rows with a verified counterpart support a metrics comparison only.
 - [inventory.json](outputs/explorer/inventory.json) retains one ID per source CSV row, the source-relative directory, recorded fields, available files, settings, matching record IDs and conservative equivalence groups. Grid rows carry their own settings and metrics. The experiment’s files are listed separately from evidence attributable to the row.
+
+### Save a strategy group
+
+1. Choose *Wszystkie wyniki* or another scope, filter the table and check the records to keep. *Zaznacz wszystkie widoczne* adds the displayed rows to the selection. The count shows both visible and hidden selections.
+2. Choose *Zapisz zaznaczone jako grupę*, review the count and enter a unique name. *Dodaj zaznaczone do grupy* adds the same selection to an existing group. A record can belong to several groups.
+3. Choose the group under *Zakres wyników*. Its visible members start checked. Unchecking a row changes the temporary comparison. *Zarządzaj grupami* lets you edit the saved membership, create an empty group, rename, duplicate or delete a group. The two built-in scopes remain available. Comparison charts always use one compatible cohort.
+
+Custom groups use stable inventory record IDs. The browser remembers groups, scope, metric basis, comparison scale and applied manual bounds when local storage is available. Storage for local HTML files depends on the browser, profile and file location. Regenerating the same bundle at the same path can reuse that storage. Clearing browser data, moving the bundle or using another profile can make it unavailable. Use **Eksportuj grupy** for a portable JSON backup.
+
+**Importuj grupy** opens a local JSON file. A successful import replaces the complete custom-group list after confirmation if local groups exist. Duplicate names, duplicate IDs, duplicate memberships and malformed files are rejected together. Well-formed record IDs missing from the current inventory are retained and listed in the overview. The file contains groups only. It can be restored independently of chart preferences.
+
+### Select the metric basis and comparison axes
+
+*Netto* is the default. *Przed podatkiem* switches CAGR, maximum drawdown, Sharpe, Calmar and final wealth together in the table, sort order, charts, metrics inspector and passive comparison. Final wealth uses the after-tax terminal settlement or the reported pre-tax final wealth, respectively. A missing metric stays blank (— in the table) and the chart reports how many selected records lack a required value. The dashboard’s historical NAV and relative weekly NAV always use the recorded weekly path.
+
+- **Automatyczna** uses points and fits each numerical axis to the selected cohort with a margin. The scatter fits both return and drawdown.
+- **Od zera** includes zero and uses bars for Sharpe, Calmar and wealth. Negative observations extend the axis below zero.
+- **Ręczna** uses points. Enter a minimum and maximum for any axis and select *Zastosuj granice*. Enter percentages as displayed, for example `14,5` for 14.5%. Leave both fields empty to fit that axis automatically. The displayed warning counts observations outside the applied limits. Bounds are remembered separately for net and pre-tax views. *Przywróć skalę automatyczną* clears the current basis’s manual bounds and restores automatic scaling.
 
 ## Generate the standalone dashboard
 

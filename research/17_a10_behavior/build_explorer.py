@@ -30,7 +30,7 @@ def build(root, output):
     assets.mkdir(parents=True, exist_ok=True)
     pages.mkdir(exist_ok=True)
     (assets / "plotly.js").write_text(get_plotlyjs(), encoding="utf-8")
-    for filename in ("dashboard.js", "navigation.js", "overview.js"):
+    for filename in ("dashboard.js", "navigation.js", "overview.js", "metrics.js", "strategy_groups.js", "comparison_axes.js"):
         shutil.copyfile(HERE / filename, assets / filename)
     for r in records:
         reference = by_id.get(r["benchmark"])

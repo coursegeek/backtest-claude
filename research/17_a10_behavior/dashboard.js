@@ -341,6 +341,21 @@ function setupTable() {
   renderTable();
 }
 
+let dashboardBasis = initialBasis();
+function updateDashboardBasis() {
+  if (el("basis")) {
+    el("basis").value = dashboardBasis;
+    showPerformance(el("benchmarkValues"), JSON.parse(el("benchmarkStats").textContent), dashboardBasis, Boolean(el("comparison")));
+  }
+  const back = document.querySelector("#switcher a");
+  if (back) back.href = basisLink("../index.html", dashboardBasis);
+}
+updateDashboardBasis();
+if (el("basis")) el("basis").onchange = () => {
+  dashboardBasis = el("basis").value;
+  rememberBasis(dashboardBasis);
+  updateDashboardBasis();
+};
 if (el("rejestr")) setupTable();
 setupPeriods();
 setupControls();

@@ -131,3 +131,19 @@ def test_cli_rejects_incompatible_passive(inventory, tmp_path):
     wrong = next(r for r in inventory if r["name"] == "A_defensive_passive_2018_2026_BTC90")
     with pytest.raises(ValueError,match="Incompatible"):
         generate(HERE.parent / a10["source"], HERE.parent / wrong["source"], tmp_path)
+
+
+def test_a10_net_and_pre_tax_comparisons(inventory):
+    active = next(r for r in inventory if r["curated"] == "A10")
+    passive = next(r for r in inventory if r["id"] == active["benchmark"])
+    stats = comparison_stats(active["metrics"], passive["metrics"])
+    assert stats["after_tax_cagr"] == pytest.approx([14.07445,13.65117,.42328],abs=.00002)
+    assert stats["after_tax_max_drawdown"] == pytest.approx([20.86561,32.98801,-12.12240],abs=.00002)
+    assert stats["after_tax_reduction_pct"] == pytest.approx(36.75,abs=.01)
+    assert stats["after_tax_terminal_wealth"][2] == pytest.approx(97309.53,abs=.01)
+    assert stats["cagr"][2] == pytest.approx(.19807,abs=.00002)
+    assert stats["pre_terminal_nav"][2] == pytest.approx(-37275.61,abs=.01)
+    assert stats["final_wealth_pre_tax"][2] != stats["after_tax_terminal_wealth"][2]
+    missing = comparison_stats({"cagr":.23}, {"cagr":.2,"after_tax_max_drawdown":0})
+    assert missing["after_tax_cagr"] == [None,None,None]
+    assert missing["after_tax_reduction_pct"] is None

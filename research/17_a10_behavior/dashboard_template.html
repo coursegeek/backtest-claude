@@ -76,7 +76,7 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 </section>
 <div class="toolbar panel-actions"><button id="expandAll">Rozwiń wszystkie</button><button id="collapseAll">Zwiń wszystkie</button></div>
 <details class="panel" id="wynik" open><summary>Wartość portfela</summary>
-<div class="subhead"><p>Linie pokazują tygodniowy NAV. {{EXECUTIONS}}</p>
+<div class="subhead"><p>NAV, jego obsunięcie i względna przewaga pochodzą z raportowanej ścieżki tygodniowej, niezależnie od podstawy metryk. {{EXECUTIONS}}</p>
 <label class="scale">Skala NAV <select id="navScale"><option value="linear">Skala liniowa</option><option value="log">Skala logarytmiczna</option></select></label></div>{{BENCHMARK}}
 <div class="chart" id="nav"></div><h3>Obsunięcie od szczytu</h3><div class="chart" id="drawdown"></div>{{COMPARISON}}</details>
 <!-- IF stocks --><details class="panel" id="sygnaly" open><summary>Sygnały akcji</summary><p>{{STOCKS}}</p><p>Tło oznacza stan obowiązujący w tygodniu. Kółka pokazują potwierdzenia w dniu dostępności danych, a dolny pas — transakcje w tygodniu wykonania.</p><div class="chart" id="stocks"></div></details><!-- END stocks -->

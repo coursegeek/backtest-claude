@@ -5,6 +5,7 @@ import base64
 import gzip
 from html import escape
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -51,38 +52,37 @@ def signal_caption(p, asset):
 def comparison_stats(active, passive):
     def metric(summary, key, factor):
         value = summary.get(key)
-        return float(value) * factor if value not in (None, "") else None
+        scaled = float(value) * factor if value not in (None, "") else None
+        return scaled if scaled is not None and math.isfinite(scaled) else None
 
     stats = {}
-    for key in ("cagr", "max_drawdown", "pre_terminal_nav", "after_tax_terminal_wealth"):
-        factor = 100 if key in ("cagr", "max_drawdown") else 1
+    for key in ("cagr", "after_tax_cagr", "max_drawdown", "after_tax_max_drawdown", "sharpe", "after_tax_sharpe",
+                "calmar", "after_tax_calmar", "pre_terminal_nav", "final_wealth_pre_tax", "after_tax_terminal_wealth"):
+        factor = 100 if key.endswith(("cagr", "max_drawdown")) else 1
         left, right = metric(active, key, factor), metric(passive, key, factor)
         stats[key] = [left, right, left - right if left is not None and right is not None else None]
-    _, right, delta = stats["max_drawdown"]
-    stats["reduction_pp"] = -delta if delta is not None else None
-    stats["reduction_pct"] = -100 * delta / right if right and delta is not None else None
+    for prefix in ("", "after_tax_"):
+        _, right, delta = stats[prefix + "max_drawdown"]
+        stats[prefix + "reduction_pp"] = -delta if delta is not None else None
+        stats[prefix + "reduction_pct"] = -100 * delta / right if right and delta is not None else None
     return stats
 
 
 def comparison_table(stats, name, weekly):
-    rows = []
-    for title, key, unit in [
-        ("CAGR", "cagr", "%"), ("Maksymalne obsunięcie", "max_drawdown", "%"),
-        ("Ostatni tygodniowy NAV", "pre_terminal_nav", "PLN"),
-        ("Majątek po rozliczeniu", "after_tax_terminal_wealth", "PLN"),
-    ]:
-        left, right, delta = stats[key]
-        rows.append(f"<tr><th>{title} ({unit})</th><td>{pl_number(left)}</td><td>{pl_number(right)}</td>"
-                    f"<td>{pl_number(delta)} {'p.p.' if unit == '%' else unit}</td></tr>")
-    reduction, relative = stats["reduction_pp"], stats["reduction_pct"]
-    chart = ('<h3>Względna przewaga tygodniowego NAV</h3><div class="relative-chart" id="relative"></div>'
-             if weekly else '<p>Brak obu tygodniowych ścieżek NAV do obliczenia przewagi w czasie.</p>')
-    return ('<details id="comparison" class="comparison"><summary>Porównanie z portfelem pasywnym</summary>'
-            f'<p>Portfel pasywny · {escape(name)}</p><p>CAGR i obsunięcie według metryk przed podatkiem. '
-            'Wykres względny wykorzystuje raportowany tygodniowy NAV.</p>'
-            '<div class="tablebox"><table><thead><tr><th>Miara</th><th>Aktywny</th><th>Pasywny</th>'
-            '<th>Aktywny − pasywny</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
-            f'<p>Redukcja obsunięcia: {pl_number(reduction)} p.p. · względem pasywnego: {pl_number(relative)}%</p>'
+    if name:
+        section = ('<details id="comparison" class="comparison"><summary>Porównanie z portfelem pasywnym</summary>'
+                   f'<p>Portfel pasywny · {escape(name)}</p>')
+    else:
+        section = '<details class="comparison" id="strategyStats"><summary>Metryki strategii</summary>'
+    chart = ""
+    if weekly:
+        chart = '<h3>Względna przewaga tygodniowego NAV</h3><div class="relative-chart" id="relative"></div>'
+    elif name:
+        chart = '<p>Brak obu tygodniowych ścieżek NAV do obliczenia przewagi w czasie.</p>'
+    return (section + '<label>Podstawa metryk <select id="basis">'
+            '<option value="net">Netto</option><option value="pre">Przed podatkiem</option></select></label>'
+            '<small id="storageNote" role="status"></small><div id="benchmarkValues" class="tablebox"></div>'
+            f'<script type="application/json" id="benchmarkStats">{json.dumps(stats, allow_nan=False)}</script>'
             + chart + '</details>')
 
 
@@ -121,7 +121,6 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
     benchmark_info = "Portfel pasywny." if passive else "Brak zgodnego portfela pasywnego do porównania."
     if benchmark:
         benchmark_info = f"Pasywny po rozliczeniu: {pl_number(benchmark.terminal['after_tax_terminal_wealth'])} PLN"
-    comparison = ""
     if benchmark:
         stats = comparison_stats(active.summary, benchmark.summary)
         comparison = comparison_table(stats, benchmark.summary["run_name"], weekly=True)
@@ -129,6 +128,8 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
         benchmark_info = "Dostępne porównanie metryk zbiorczych."
         stats = comparison_stats(active.summary, metrics_reference["metrics"])
         comparison = comparison_table(stats, metrics_reference["name"], weekly=False)
+    else:
+        comparison = comparison_table(comparison_stats(active.summary, {}), None, weekly=False)
     unknown = validation.get("unknown_reasons", [])
     categories = {}
     if events is not None:
@@ -168,6 +169,8 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
         "UNKNOWN": "<p>Nieznane powody transakcji: " + escape(", ".join(unknown)) + "</p>" if unknown else "",
         **{asset.upper(): (signal_caption(active, asset) if asset in figures else "") for asset in ASSETS},
     }
+    slots["RUNTIME"] = (('<script src="../assets/metrics.js"></script>' if entry else
+                         '<script>' + (HERE / "metrics.js").read_text(encoding="utf-8") + '</script>') + slots["RUNTIME"])
     template = (HERE / "dashboard_template.html").read_text(encoding="utf-8")
     sections = {*figures, *(["events"] if events is not None else [])}
     template = re.sub(r"<!-- IF (\w+) -->(.*?)<!-- END \1 -->",

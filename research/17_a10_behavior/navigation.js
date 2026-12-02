@@ -20,7 +20,7 @@ function setupNavigation(report, currentRange) {
   function switchTo(choices) {
     const next = choices.find(r => r.scenario === current.scenario && r.period === current.period)
       || choices.find(r => r.period === current.period) || choices[0];
-    const query = new URLSearchParams();
+    const query = new URLSearchParams({basis:dashboardBasis});
     const range = currentRange();
     if (range.some((v,i) => v !== report.range[i])) {
       query.set("from", range[0]); query.set("to", range[1]);
