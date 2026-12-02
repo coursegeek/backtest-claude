@@ -164,7 +164,8 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
         from attribution_view import attribution_panel
         attribution_figures, attribution_html = attribution_panel(attribution)
         payload["figures"].update({k: json.loads(fig.to_json()) for k, fig in attribution_figures.items()})
-        payload["attribution"] = {k: attribution[0][k] for k in ("initial_nav", "metrics")}
+        payload["attribution"] = {k: attribution[0][k] for k in ("initial_nav", "metrics", "coalitions", "shapley", "versus_passive")}
+        payload["attribution"]["annual"] = attribution[2]
     if availability and entry:
         from coalition_catalog import STATUS
         path = "../effectiveness.html#" + entry["id"]
@@ -204,11 +205,16 @@ def render_dashboard(active, benchmark, signals, events, rebalances, summary, in
                     if entry else "<script>" + (HERE / "dashboard.js").read_text(encoding="utf-8") + "</script>"),
         "PAYLOAD": encoded,
         "UNKNOWN": "<p>Nieznane powody transakcji: " + escape(", ".join(unknown)) + "</p>" if unknown else "",
+        "THEME_STYLE": ('<link rel="stylesheet" href="../assets/theme.css">' if entry else
+                       "<style>" + (HERE / "theme.css").read_text() + "</style>"),
         "RULE_CSS": (HERE / "rules.css").read_text(),
         "RULE_DATA": json.dumps(rules, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c"),
     }
     slots["RUNTIME"] = (('<script src="../assets/metrics.js"></script>' if entry else
                          '<script>' + (HERE / "metrics.js").read_text(encoding="utf-8") + '</script>') + slots["RUNTIME"])
+    theme_script = ('<script src="../assets/theme.js"></script>' if entry else
+                    '<script>' + (HERE / "theme.js").read_text() + '</script>')
+    slots["RUNTIME"] = slots["RUNTIME"].replace("</script>", "</script>" + theme_script, 1)
     if attribution:
         slots["RUNTIME"] = '<script src="../assets/attribution.js"></script>' + slots["RUNTIME"]
     slots["RUNTIME"] += ('<script src="../assets/strategy_rules.js"></script>' if entry else

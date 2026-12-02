@@ -69,6 +69,7 @@ function ruleElement(tag,text) {
 }
 function renderRules(container,rules) {
   container.replaceChildren(ruleElement("p",allocationText(rules)));
+  container.append(allocationGraphic(rules));
   const add=text=>container.append(ruleElement("p",text));
   if(rules.scan) {
     add(scanText(rules)+" · parametr: "+(rules.scan.parameter ?? ruleMissing)+
@@ -141,6 +142,7 @@ function renderRules(container,rules) {
 const savedRules=document.getElementById("ruleData");
 if(savedRules) {
   const rules=JSON.parse(savedRules.textContent);
+  document.getElementById("headerAllocation").append(allocationGraphic(rules,true));
   renderRules(document.getElementById("ruleDetails"),rules);
   for(const node of document.querySelectorAll("[data-signal-caption]"))
     node.textContent=assetSummary(rules,node.dataset.signalCaption,false);

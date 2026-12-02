@@ -1,7 +1,7 @@
 "use strict";
 
 // Scope storage to this bundle's index (or to the standalone file).
-const settingsLocation = new URL(document.getElementById("switcher") ? "../index.html" : location.pathname, location.href);
+const settingsLocation = new URL(document.getElementById("switcher") ? "../index.html" : document.body.hasAttribute("data-explorer-index") ? "index.html" : location.pathname, location.href);
 const settingsPrefix = "backtest.strategy-explorer.v1:" + settingsLocation.pathname + ":";
 function storageNotice(message) {
   const node = document.getElementById("storageNote");
@@ -46,7 +46,7 @@ function rememberBasis(basis) {
   }
 }
 function basisLink(path, basis) {
-  return path + "?basis=" + basis;
+  return themeLink(path + "?basis=" + basis);
 }
 function showPerformance(container, stats, basis, paired=true) {
   const spec = metricBases[basis];
@@ -65,7 +65,9 @@ function showPerformance(container, stats, basis, paired=true) {
     th.textContent=label; row.append(th);
     const values=paired ? stats[key] : [stats[key][0]];
     values.forEach((value,i)=>{
-      row.insertCell().textContent=format(value,unit)+" "+(unit==="%" && i===2 ? "p.p." : unit);
+      const cell=row.insertCell();
+      if(i===2 && Number.isFinite(value) && value!==0)cell.dataset.tone=(key===spec.drawdown?value<0:value>0)?"good":"bad";
+      cell.textContent=format(value,unit)+" "+(unit==="%" && i===2 ? "p.p." : unit);
     });
   }
   container.replaceChildren(table);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{SCRIPT_POLICY}}'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src {{SCRIPT_POLICY}}'unsafe-inline'; style-src {{SCRIPT_POLICY}}'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{{NAME}} · Zachowanie portfela</title>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f3f5f2;color:#233a45;font:15px/1.5 system-ui,sans-serif}
@@ -47,10 +47,11 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 .relative-chart{position:relative;width:100%}.comparison{margin-top:12px}.comparison table{margin:12px 0}.comparison th:first-child{text-align:left}.switcher select{max-width:100%}.switcher label{display:grid;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr)}.switcher a{font-weight:600;color:#14685d}
 {{RULE_CSS}}
 </style>
+{{THEME_STYLE}}
 {{LIBRARY}}
 </head>
 <body>
-<header><div class="intro"><div><h1>{{NAME}}</h1><p>Zachowanie portfela · {{TARGETS}}</p></div><div class="statline"><strong>{{DATES}}</strong>{{WEEKS}} tygodni obserwacji</div></div></header>
+<header><div class="intro"><div><h1>{{NAME}}</h1><p class="classic-only">Zachowanie portfela · {{TARGETS}}</p><div id="headerAllocation"></div><div id="headerExposure"></div></div><div class="statline"><strong>{{DATES}}</strong>{{WEEKS}} tygodni obserwacji</div><label class="theme-choice">Motyw <select id="theme"><option value="colorful">Kolorowy analityczny</option><option value="classic">Klasyczny</option></select></label></div></header>
 <nav aria-label="Sekcje raportu"><div><a href="#wynik">Wynik</a>{{ATTRIBUTION_LINK}}<a href="#sygnaly">Sygnały</a><a href="#sklad">Skład</a><a href="#korekty">Korekty wag</a><a href="#os">Oś transakcji</a><a href="#rejestr">Rejestr</a></div></nav>
 <main>
 {{NAVIGATION}}

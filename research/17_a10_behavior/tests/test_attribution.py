@@ -134,3 +134,19 @@ def test_incompatible_evidence(tmp_path,inventory,change,expected):
         path.write_text(yaml.safe_dump(data))
     with pytest.raises(ValueError,match=f"a10 / B: .*{expected}"):
         analyze_set(tmp_path,SPEC,inventory)
+
+
+def test_theme_presentation_preserves_analytical_exports(analysis,tmp_path):
+    from attribution import export_set
+    from attribution_view import attribution_panel
+    from hashlib import sha256
+    before,after=tmp_path/"before",tmp_path/"after"
+    export_set(before,analysis)
+    attribution_panel(analysis)
+    export_set(after,analysis)
+    for path in before.rglob("attribution_*.*"):
+        assert path.read_bytes()==(after/path.relative_to(before)).read_bytes()
+    # Archived A10 weekly and annual files from 17B.1.2.
+    for name,digest in [("weekly","31513d8763bcb9fd2dc8587ab8a3ab9834cccc48259eab1da0ac1d3e2319e69b"),
+                        ("annual","b602be22f464baca7ac9ca739cf966e380d74b046d4ef9ca69a489866cc8e6eb")]:
+        assert sha256((after/"attribution/a10"/f"attribution_{name}.csv").read_bytes()).hexdigest()==digest

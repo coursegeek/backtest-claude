@@ -38,7 +38,7 @@ def build(root, output):
     pages.mkdir(exist_ok=True)
     (assets / "plotly.js").write_text(get_plotlyjs(), encoding="utf-8")
     for filename in ("dashboard.js", "navigation.js", "overview.js", "metrics.js", "strategy_groups.js", "comparison_axes.js",
-                     "strategy_rules.js", "rule_controls.js", "attribution.js", "effectiveness.js"):
+                     "strategy_rules.js", "rule_controls.js", "attribution.js", "effectiveness.js", "theme.js", "theme.css"):
         shutil.copyfile(HERE / filename, assets / filename)
     for r in records:
         reference = by_id.get(r["benchmark"])
@@ -92,6 +92,7 @@ def build(root, output):
             registry.append({k: r[k] for k in ("id", "strategy", "label", "scenario", "period", "source")})
         overview.append({k: v for k, v in r.items() if k not in
                          {"tax_settings", "sources", "optimizer", "changes", "match", "reported"}})
+        overview[-1]["analysisHost"] = states[r["id"]].get("host")
     registry.sort(key=lambda r: (r["label"] not in CURATED.values(), r["label"], not by_id[r["id"]]["curated"],
                                  by_id[r["id"]]["detail"] != "full", r["source"]))
     (assets / "registry.js").write_text("window.strategyPages=" + packed(registry) + ";", encoding="utf-8")

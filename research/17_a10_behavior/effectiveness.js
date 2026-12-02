@@ -94,9 +94,17 @@ function render() {
     const td=tr.insertCell();const a=link(td,label(r),"#"+r.id);a.onclick=()=>{if(location.hash==="#"+r.id)inspect();};
     add(td,"small",[r.period,r.scenario].filter(Boolean).join(" · "));
     tr.insertCell().textContent=r.components.map(a=>assets[a]).join(", ") || "—";
-    tr.insertCell().textContent=r.required.length?Object.keys(r.available).length+" / "+r.required.length:"—";
+    const cell=tr.insertCell(), n=Object.keys(r.available).length;
+    const coverage=add(cell,"span",r.required.length?n+" / "+r.required.length:"—");
+    coverage.className="coverage";coverage.dataset.status=r.status;
+    if(r.required.length){
+      const progress=add(coverage,"progress","");
+      progress.className="colorful-only";progress.max=r.required.length;progress.value=n;
+      progress.setAttribute("aria-label","Pełne przebiegi dla "+label(r));
+    }
     tr.insertCell().textContent=r.missing.join(", ") || "—";
-    tr.insertCell().textContent=catalog.statuses[r.status];
+    const badge=add(tr.insertCell(),"span",catalog.statuses[r.status]);
+    badge.className="status-label"; badge.dataset.status=r.status;
   }
   el("count").textContent="Liczba wyników: "+rows.length;
 }
@@ -110,3 +118,23 @@ for(const [key,title] of filters){
 el("search").oninput=render;window.addEventListener("hashchange",()=>{render();inspect();});
 el("diagnostics").textContent=catalog.diagnostics.join(" · ");
 render();inspect();
+const coverageHelp=document.querySelector(".column-help"), coverageTip=el("coverageTip");
+function showCoverageHelp(){
+  const bounds=coverageHelp.getBoundingClientRect();
+  coverageTip.hidden=false;
+  coverageTip.style.left=Math.max(8,Math.min(bounds.left,innerWidth-coverageTip.offsetWidth-8))+"px";
+  coverageTip.style.top=Math.max(8,Math.min(bounds.bottom+5,innerHeight-coverageTip.offsetHeight-8))+"px";
+}
+for(const type of ["focus","pointerenter","click"])coverageHelp.addEventListener(type,showCoverageHelp);
+coverageHelp.addEventListener("blur",()=>{coverageTip.hidden=true;});
+coverageHelp.addEventListener("pointerleave",()=>{if(document.activeElement!==coverageHelp)coverageTip.hidden=true;});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")coverageTip.hidden=true;});
+document.addEventListener("pointerdown",e=>{if(e.target!==coverageHelp)coverageTip.hidden=true;});
+document.addEventListener("scroll",()=>{
+  if(coverageTip.hidden)return;
+  if(document.activeElement===coverageHelp || coverageHelp.matches(":hover")){
+    const rect=coverageHelp.getBoundingClientRect();
+    if(rect.top<innerHeight && rect.bottom>0){showCoverageHelp();return;}
+  }
+  coverageTip.hidden=true;
+},true);

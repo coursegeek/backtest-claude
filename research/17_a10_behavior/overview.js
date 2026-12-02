@@ -150,7 +150,7 @@ function renderTable() {
         link.textContent=title(r);link.dataset.preview="";name.append(link);
         const preview=ruleElement("button","Podgląd");preview.className="preview-button";preview.dataset.preview="";
         preview.setAttribute("aria-label","Podgląd reguł · "+title(r));
-        cell.append(name,preview);
+        cell.append(name,preview,allocationGraphic(r.rules));
         const lines=ruleLines(r.rules,true);
         if(r.rules.scan && r.rules.scan.kind!=="threshold-scan" && r.rules.scan.kind!=="delay-scan") lines.push(scanText(r.rules));
         for(const text of lines) {
@@ -162,6 +162,14 @@ function renderTable() {
       }
       fragment.append(row);
     }
+  }
+  const cards=el("strategyCards");
+  cards.replaceChildren();
+  for(const r of visibleRows.filter(r=>r.curated && r.page).sort((a,b)=>curatedOrder.indexOf(a.curated)-curatedOrder.indexOf(b.curated))){
+    const card=document.createElement("a");card.className="strategy-card";card.href=basisLink(r.page,basis);
+    const name=ruleElement("strong",r.curated),family=ruleElement("span",r.family);
+    card.append(name,family,allocationGraphic(r.rules,true));
+    cards.append(card);
   }
   el("results").replaceChildren(fragment);
   el("count").textContent="Widoczne wyniki: "+visibleRows.length+" / "+rows.length;
@@ -179,6 +187,10 @@ function renderComparison() {
   const set=picked.filter(r=>r.cohort===select.value).sort((a,b)=>title(a).localeCompare(title(b),"pl",{numeric:true}));
   el("compareCount").textContent="W grupie: "+set.length+" · zaznaczone w widocznych wynikach: "+picked.length;
   el("selectionCount").textContent=selectionSummary();
+  el("visibleKpi").textContent=visibleRows.length;
+  el("selectedKpi").textContent=picked.length;
+  el("pagesKpi").textContent=visibleRows.filter(r=>r.page).length;
+  el("analysesKpi").textContent=new Set(visibleRows.map(r=>r.analysisHost).filter(Boolean)).size;
   drawComparisons(set);
 }
 function drawHeader() {
@@ -241,6 +253,7 @@ el("subtitles").onchange=()=>{
   el("results").classList.toggle("hide-subtitles",!el("subtitles").checked);
   writeSetting("subtitles",el("subtitles").checked);
 };
+document.addEventListener("research-theme",()=>drawComparisons(visibleRows.filter(r=>selected.has(r.id) && r.cohort===el("cohort").value).sort((a,b)=>title(a).localeCompare(title(b),"pl",{numeric:true})),true));
 setupGroupControls();setupAxes();drawHeader();applyScope(true);
 
 if(byId.has(location.hash.slice(1))) inspect(location.hash.slice(1));

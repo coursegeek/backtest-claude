@@ -118,7 +118,16 @@ function sync(plot, event) {
 function chartOptions(plot) {
   const narrow = plot.clientWidth < 570;
   const days = (millis(sharedRange[1]) - millis(sharedRange[0])) / day;
-  const extra = narrow ? ({nav:70, drawdown:28, composition:145, stocks:64, gold:64, btc:64}[plot.id] || 12) : 0;
+  const legend = report.figures[plot.id].data;
+  let legendRows=1, used=0;
+  if(plot.id.startsWith("signal")) {
+    for(const trace of legend){
+      const width=52+7*trace.name.length;
+      if(used && used+width>plot.clientWidth-100){legendRows++;used=0;}
+      used+=width;
+    }
+  }
+  const extra = plot.id.startsWith("signal") ? 24*(legendRows-1) : narrow ? ({nav:70, drawdown:28, composition:145, stocks:64, gold:64, btc:64}[plot.id] || 12) : 0;
   return {height: chartState.get(plot).height + extra, "margin.b": 62 + extra,
           "margin.l": narrow ? 55 : 76, "margin.r": narrow ? 12 : 26,
           "xaxis.tickformat": days < 100 ? "%d.%m" : days < 1100 ? "%Y-%m" : "%Y",
@@ -127,8 +136,10 @@ function chartOptions(plot) {
 async function draw(plot) {
   const state = chartState.get(plot), fig = report.figures[plot.id];
   if (!state.created) {
-    fig.layout.xaxis.range = sharedRange.slice();
-    await Plotly.newPlot(plot, fig.data, fig.layout, {
+    const styled=themedTimeSeries(plot.id,fig,report.attribution);
+    styled.layout.xaxis.range = sharedRange.slice();
+    state.theme=themeSelector.value;
+    await Plotly.newPlot(plot, styled.data, styled.layout, {
       responsive:false, displayModeBar:false, showLink:false, displaylogo:false, doubleClick:false,
       showTips:!plot.closest("#signal-effectiveness")
     });
@@ -137,6 +148,18 @@ async function draw(plot) {
     plot.on("plotly_restyle", () => { if (!updating.has(plot)) refresh(); });
     plot.on("plotly_doubleclick", () => setRange(report.range, el("resetRange")));
     state.created = true;
+  }
+  if (state.theme !== themeSelector.value) {
+    const styled=themedTimeSeries(plot.id,fig,report.attribution);
+    for(const [i,t] of styled.data.entries())t.visible=plot.data[i].visible;
+    for(const axis of ["xaxis","yaxis"]) {
+      styled.layout[axis].range=plot._fullLayout[axis].range.slice();
+      styled.layout[axis].type=plot._fullLayout[axis].type;
+      styled.layout[axis].autorange=false;
+    }
+    state.theme=themeSelector.value;
+    updating.add(plot);
+    try { await Plotly.react(plot,styled.data,styled.layout); } finally { updating.delete(plot); }
   }
   // Update only changed properties. Internal relayout/restyle events never trigger another pass.
   const layout = plot._fullLayout;
@@ -343,6 +366,8 @@ function setupTable() {
   renderTable();
 }
 
+document.addEventListener("research-theme",refresh);
+el("headerExposure").append(closingAllocation(report));
 let dashboardBasis = initialBasis();
 function updateDashboardBasis() {
   if (el("basis")) {

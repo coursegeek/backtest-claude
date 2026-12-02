@@ -92,28 +92,58 @@ def attribution_panel(analysis):
     if len(components) == 3:
         interaction_note += (" Interakcje par mierzymy przy wyłączonym trzecim sygnale. Interakcję trójstronną "
                              "obliczamy po odjęciu od pełnej różnicy efektów pojedynczych i wszystkich par.")
+    kpis = []
+    for field, title, unit, context in (
+        ("drawdown_reduction_pct","Redukcja względna","%","obsunięcia portfela pasywnego"),
+        ("drawdown_reduction_pp","Redukcja obsunięcia","p.p.","różnica maksymalnych obsunięć"),
+        ("cagr_difference_pp","Zmiana CAGR netto","p.p.","w skali roku"),
+        ("terminal_wealth_difference","Zmiana majątku","PLN","po końcowym rozliczeniu"),
+        ("additional_operational_cost","Zmiana kosztów","PLN","prowizje i poślizg tygodniowy"),
+        ("additional_turnover_pp","Zmiana obrotu","p.p.","obrót w skali roku")):
+        v = delta[full][field]
+        tone = "neutral"
+        if v is not None and v != 0:
+            tone = ("caution" if field.startswith("additional_") else "good" if v > 0 else "bad")
+        value = ("+" if v is not None and v > 0 else "") + pl_number(v)
+        kpis.append(f'<article class="kpi" data-tone="{tone}"><span>{title}</span><strong>{value} {unit}</strong><small>{context}</small></article>')
+    comparison_metrics = (("after_tax_cagr","CAGR netto"),("after_tax_max_drawdown","Maks. obsunięcie netto"),
+                          ("after_tax_sharpe","Sharpe netto"),("after_tax_calmar","Calmar netto"),
+                          ("after_tax_terminal_wealth","Majątek po rozliczeniu"),("operational_cost","Koszty operacyjne"))
+    def options(items):
+        return "".join(f'<option value="{key}">{text}</option>' for key,text in items)
     html = f'''<details class="panel" id="signal-effectiveness"><summary>Skuteczność sygnałów</summary>
 <p>{escape(summary["label"])} · {summary["observations"]} tygodni · {summary["first_week"]} — {summary["last_week"]}.
 Porównanie wykorzystuje raportowane metryki netto. Wyniki opisują symulację historyczną. Przyszłe wyniki mogą się różnić.</p>
-<p>Portfele źródłowe · {links}</p>
-<h3>Wpływ względem portfela pasywnego</h3><div class="cards">{"".join(cards)}</div>
+<div class="signal-layout">
+<div class="signal-summary"><h3>Wpływ względem portfela pasywnego</h3>
+<div class="kpi-grid outcomes colorful-only">{"".join(kpis)}</div><div class="cards classic-only">{"".join(cards)}</div></div>
+<div class="signal-variants"><div class="colorful-only"><h3>Porównanie wariantów</h3>
+<div class="toolbar"><label>Miara <select id="variantMetric">{options(comparison_metrics)}</select></label>
+<label>Oś wartości <select id="variantAxis"><option value="zero">Od zera · słupki</option><option value="fit">Dopasowana · punkty</option></select></label></div>
+<div id="variantBars"></div></div><h3>Rentowność a ryzyko</h3><div id="signalTradeoff" style="height:310px"></div></div>
+<div class="signal-effects colorful-only"><h3>Wpływ poszczególnych sygnałów</h3>
+<label>Miara wpływu <select id="impactMetric">{options(labels.items())}</select></label>
+<div class="effect-columns"><article><h4>Efekt pojedynczego sygnału</h4><p>Wariant z jednym włączonym sygnałem względem P.</p><div id="isolatedBars"></div></article>
+<article><h4>Wkład Shapleya</h4><p>Średni wkład we wszystkich kolejnościach włączania sygnałów, z udziałem w interakcjach.</p><div id="shapleyBars"></div></article></div></div>
+<div class="signal-reference"><details id="signalMethods"><summary>Dane szczegółowe i metodologia</summary>
 {table(["Cały okres",*[k+" · "+names[k] for k in variants]],metric_rows)}
 <p>NAV przedstawia stan po operacjach tygodnia, przed rozliczeniem końcowym. Majątek po podatku uwzględnia końcowe rozliczenie.
 Prowizje i poślizg operacyjny obejmują transakcje w fazie tygodniowej.</p>
 <details><summary>Różnice względem P</summary>{table(["Miara",*variants[1:]],deltas)}</details>
-<h3>Rentowność a ryzyko</h3><div id="signalTradeoff" style="height:310px"></div>
-<h3>Atrybucja Shapleya</h3>
-<p>Wkład Shapleya to średni przyrost po dodaniu sygnału we wszystkich kolejnościach włączania.
-{interaction_note}
-Dodatnia wartość ochrony oznacza mniejsze obsunięcie. Wkłady zależą od alokacji, podatków, kosztów i rebalancingu.</p>
+<h3>Atrybucja Shapleya</h3><p>Wkład Shapleya to średni przyrost po dodaniu sygnału we wszystkich kolejnościach włączania.
+{interaction_note} Dodatnia wartość ochrony oznacza mniejsze obsunięcie. Wkłady zależą od alokacji, podatków, kosztów i rebalancingu.</p>
 {table(["Miara",*[ASSET_NAMES[a] for a in components],f"Suma ({full} − P)",*["Interakcja " + (k.split("_")[-1] if "_" in k else full) for k in interactions]],shapley_rows)}
-<p>{inactive_note} {unfunded_note}</p>
-<h3>Okresy historyczne</h3><p>Zakres dat i powiększenie wykresów sterują poniższą tabelą.
-Zwrot i lokalne obsunięcie rozpoczynają się od NAV otwarcia pierwszego wybranego tygodnia.
+<p>{inactive_note} {unfunded_note}</p></details><p>Portfele źródłowe · {links}</p><p>Eksport danych · {exports}</p></div>
+<div class="signal-history"><h3>Okresy historyczne</h3>
+<p>Zwrot i lokalne obsunięcie rozpoczynają się od NAV otwarcia pierwszego wybranego tygodnia.
 Przewaga względna porównuje mnożniki wzrostu od początku wycinka. Stan pozycji i podatków pozostaje ciągły.</p>
 <div class="toolbar" id="signalPeriods"></div><p id="signalPeriodCaption" aria-live="polite"></p>
-{table(["Wariant",*PERIOD_COLUMNS],[],"signalPeriodRows")}
-<details><summary>Podsumowania lat kalendarzowych</summary>{table(["Rok","Wariant",*PERIOD_COLUMNS],annual_rows)}</details>
-<p>Obsunięcia na wykresie korzystają ze szczytu od początku symulacji. Wkłady tygodniowe pokazują różnicę NAV narosłą do danej daty.</p>
-{"".join(sections)}<p>Eksport danych · {exports}</p></details>'''
+<div class="toolbar"><label>Prezentacja okresów <select id="periodView"><option value="plain">Tabela</option><option value="heat">Mapa cieplna</option></select></label>
+<label id="heatChoice">Miara <select id="heatMetric"><option value="return_pct">Zwrot portfela (%)</option><option value="return_difference_pp">Różnica zwrotów względem P (p.p.)</option>
+<option value="max_drawdown_pct">Maksymalne obsunięcie (%)</option><option value="drawdown_reduction_pp">Redukcja obsunięcia względem P (p.p.)</option></select></label>
+<label id="precisionChoice"><input type="checkbox" id="heatPrecision"> Pełna precyzja</label></div>
+<div id="periodHeat" class="tablebox"></div><div id="plainPeriods">{table(["Wariant",*PERIOD_COLUMNS],[],"signalPeriodRows")}
+<details><summary>Podsumowania lat kalendarzowych</summary>{table(["Rok","Wariant",*PERIOD_COLUMNS],annual_rows)}</details></div></div>
+<div class="signal-paths"><h3>Wyniki w czasie</h3><p>Obsunięcia na wykresie korzystają ze szczytu od początku symulacji. Wkłady tygodniowe pokazują różnicę NAV narosłą do danej daty.</p>
+{"".join(sections)}</div></div></details>'''
     return figures, html

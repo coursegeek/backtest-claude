@@ -96,8 +96,10 @@ function chartRules(rules) {
   });
   return "<br>"+[...lines,"Rebalancing · "+policyText(rules)].join("<br>");
 }
-function drawComparisons(records) {
+function drawComparisons(records,keepView=false) {
   const spec=metricBases[basis], mode=el("scaleMode").value, clipped=[], unavailable=[];
+  const palette=["#407bb9","#18816a","#9860a0","#c17a27","#278298","#9b5b69","#606ca3"];
+  const colors=new Map(records.map((r,i)=>[r.id,r.mode==="passive"?variantPalette.P:palette[i%palette.length]]));
   const prec=v=>v.toLocaleString("pl-PL",{maximumSignificantDigits:15});
   for(const [id,key,label] of [["scatter","cagr","CAGR"],["sharpe","sharpe","Sharpe"],
       ["calmar","calmar","Calmar"],["wealth","wealth",spec.wealthLabel]]) {
@@ -114,7 +116,7 @@ function drawComparisons(records) {
     el(id+"Title").textContent=scatter?caption+" a maksymalne obsunięcie":caption;
     const bar=!scatter && mode==="zero";
     const trace={type:bar?"bar":"scatter",customdata:ids,text:labels,x,y,
-      marker:{color:usable.map(r=>r.mode==="passive"?"#a94e22":"#007669"),line:{width:1,color:"white"}},
+      marker:{color:usable.map(r=>colorfulTheme()?colors.get(r.id):(r.mode==="passive"?"#a94e22":"#007669")),line:{width:1,color:"white"}},
       hovertext:y.map((v,i)=>(scatter?xLabel+": "+prec(x[i]*100)+"%<br>"+caption+": "+prec(v*100)+"%":caption+": "+prec(v))+chartRules(usable[i].rules)),
       hovertemplate:"%{text}<br>%{hovertext}<extra></extra>"};
     if(!bar) {trace.mode="markers"; trace.marker.size=12;}
@@ -124,7 +126,11 @@ function drawComparisons(records) {
         {type:"category",tickmode:"array",tickvals:ids,ticktext:labels.map(n=>n.length>17?n.slice(0,16)+"…":n),automargin:true},
       yaxis:{title:axisTitle(caption),range:yr,tickformat:scatter?percentTicks(yr):undefined,automargin:true,gridcolor:"#e1e9e3"},
       annotations:usable.length?[]:[{text:"Brak wybranych wyników z tą miarą",xref:"paper",yref:"paper",x:.5,y:.5,showarrow:false}]};
-    Plotly.react(plot,[trace],layout,{responsive:true,displayModeBar:false,displaylogo:false});
+    if(keepView && plot._fullLayout) {
+      for(const axis of ["xaxis","yaxis"]) layout[axis].range=plot._fullLayout[axis].range.slice();
+      trace.visible=plot.data[0].visible;
+    }
+    Plotly.react(plot,[trace],reportPlotLayout(layout),{responsive:true,displayModeBar:false,displaylogo:false});
     if(!plot.dataset.linked){plot.on("plotly_click",e=>inspect(e.points[0].customdata));plot.dataset.linked="1";}
   }
   el("manualWarning").textContent=clipped.length?"Poza ręcznymi granicami: "+clipped.join(" · "):"";

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'">
 <title>Strategie inwestycyjne · Przegląd badań</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#213e42;font:15px/1.5 system-ui,sans-serif}
@@ -39,9 +39,9 @@ background:#fcfffd;color:#213e42;border:1px solid #79988a;border-radius:6px;box-
 #rulePreview p{margin:4px 0}.subtitle-toggle{display:flex;align-items:center;gap:6px}
 {{RULE_CSS}}
 [hidden]{display:none!important}
-</style><script src="assets/plotly.js"></script></head>
-<body><header><div><h1>Strategie inwestycyjne</h1>{{ATTRIBUTION_LINKS}}<a href="inventory.json">Inwentarz badań · JSON</a></div></header>
-<main><section><div class="heading"><h2>Wyniki badań</h2><div class="tools"><label>Podstawa metryk<select id="basis"><option value="net">Netto</option><option value="pre">Przed podatkiem</option></select></label><label>Zakres wyników<select id="scope"><option value="curated">Główne strategie</option><option value="all">Wszystkie wyniki</option></select></label></div></div>
+</style><link rel="stylesheet" href="assets/theme.css"><script src="assets/plotly.js"></script></head>
+<body><header><div><h1>Strategie inwestycyjne</h1><a class="colorful-only" href="#comparisons">Porównanie strategii</a>{{ATTRIBUTION_LINKS}}<a href="inventory.json">Inwentarz badań · JSON</a><label class="theme-choice">Motyw <select id="theme"><option value="colorful">Kolorowy analityczny</option><option value="classic">Klasyczny</option></select></label></div></header>
+<main><div id="overviewKpis" class="kpi-grid colorful-only"><div class="kpi"><span>Widoczne strategie</span><strong id="visibleKpi">—</strong></div><div class="kpi"><span>Zaznaczone w widoku</span><strong id="selectedKpi">—</strong></div><div class="kpi"><span>Dostępne dashboardy</span><strong id="pagesKpi">—</strong></div><div class="kpi"><span>Dostępne analizy sygnałów</span><strong id="analysesKpi">—</strong></div></div><div id="strategyCards" class="colorful-only"></div><section><div class="heading"><h2>Wyniki badań</h2><div class="tools"><label>Podstawa metryk<select id="basis"><option value="net">Netto</option><option value="pre">Przed podatkiem</option></select></label><label>Zakres wyników<select id="scope"><option value="curated">Główne strategie</option><option value="all">Wszystkie wyniki</option></select></label></div></div>
 <details id="filterPanel"><summary>Filtry wyników</summary><div class="filters"><label>Szukaj strategii<input type="search" id="search"></label><label>Eksperyment<select id="experiment"></select></label>
 <label>Rodzina portfela<select id="family"></select></label><label>Okres historyczny<select id="periodFilter"></select></label>
 <label>Scenariusz BTC<select id="scenario"></select></label><label>Strategia<select id="mode"></select></label><label>Alokacja<select id="allocation"></select></label>
@@ -63,7 +63,7 @@ background:#fcfffd;color:#213e42;border:1px solid #79988a;border-radius:6px;box-
 <label class="subtitle-toggle"><input id="subtitles" type="checkbox" checked>Pokaż opisy strategii</label><p id="count" aria-live="polite"></p><div class="tablebox"><table><thead><tr id="columns"></tr></thead><tbody id="results"></tbody></table></div>
 <p>Sortowanie działa w obrębie grup o zgodnym okresie, źródłach danych, kapitale, kosztach i podatkach. Dla wag zmiennych filtr uwzględnia każdy zapisany cel tygodniowy.</p></section>
 <section id="evidence" hidden><div class="heading"><h2 id="evidenceName"></h2><button id="closeEvidence">Zamknij szczegóły</button></div><p id="reason"></p><a id="signalAvailability">Skuteczność sygnałów</a><h3>Mechanizm działania strategii</h3><div id="ruleDetails" class="rule-details"></div><dl id="metadata"></dl><div id="evidenceComparison" class="tablebox" hidden></div></section>
-<section><div class="heading"><h2>Porównanie strategii</h2><label>Skala porównania<select id="scaleMode"><option value="auto">Automatyczna</option><option value="zero">Od zera</option><option value="manual">Ręczna</option></select></label></div>
+<section id="comparisons"><div class="heading"><h2>Porównanie strategii</h2><label>Skala porównania<select id="scaleMode"><option value="auto">Automatyczna</option><option value="zero">Od zera</option><option value="manual">Ręczna</option></select></label></div>
 <p>Zaznacz strategie w tabeli. Każdy wykres obejmuje jedną grupę porównawczą. Kliknij punkt lub słupek, aby otworzyć wynik.</p>
 <label>Grupa porównawcza<select id="cohort"></select></label><p id="compareCount"></p>
 <form id="manualForm" hidden><div id="manualFields"></div><div class="tools"><button>Zastosuj granice</button>
@@ -82,4 +82,4 @@ background:#fcfffd;color:#213e42;border:1px solid #79988a;border-radius:6px;box-
 <div id="memberEditor"><label>Szukaj w składzie grupy<input id="memberSearch" type="search"></label><div id="memberList"></div></div>
 <p id="groupError" class="status" role="alert"></p><div class="tools"><button type="submit">Zapisz</button>
 <button type="button" id="cancelGroup">Anuluj</button></div></form></dialog>
-<script type="application/json" id="inventory">{{ROWS}}</script><script src="assets/metrics.js"></script><script src="assets/strategy_groups.js"></script><script src="assets/comparison_axes.js"></script><script src="assets/strategy_rules.js"></script><script src="assets/rule_controls.js"></script><script src="assets/overview.js"></script></body></html>
+<script type="application/json" id="inventory">{{ROWS}}</script><script src="assets/metrics.js"></script><script src="assets/theme.js"></script><script src="assets/strategy_groups.js"></script><script src="assets/comparison_axes.js"></script><script src="assets/strategy_rules.js"></script><script src="assets/rule_controls.js"></script><script src="assets/overview.js"></script></body></html>

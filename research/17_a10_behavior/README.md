@@ -1,4 +1,4 @@
-# Strategy Research Explorer · Research 17B.1.2
+# Strategy Research Explorer · Research 17B.1.3
 
 Open [the research overview](outputs/explorer/index.html) in Chromium. On first use it shows G, A05, A10, H, C15, C20, C-WF 5Y DD25 and E20. Select *Wszystkie wyniki* to browse all 524 saved results. The [standalone A10 dashboard](outputs/dashboard.html) can still be copied and opened as one file.
 
@@ -12,6 +12,18 @@ python research/17_a10_behavior/build_explorer.py
 ```
 
 Open `research/17_a10_behavior/outputs/explorer/index.html` directly from disk. To move it, copy the entire `explorer/` directory, including `assets/` and `runs/`. The generated bundle is ignored by Git. A fresh checkout needs one local build. Use `--research-dir` to change the source tree and `--output-dir` for another bundle location. Generation reads saved results and embeds compressed plot data with a shared local copy of Plotly. Chromium decompresses each page in memory without an HTTP server.
+
+### Choose a presentation
+
+Use **Motyw** in the header of the overview, availability page or any dashboard. *Kolorowy analityczny* is the default. *Klasyczny* restores the original colors and table-oriented view. Switching updates open charts in place and retains the selected dates, log scale, hidden series, filters and comparison cohort. Browser storage remembers the choice when available. Local page links also carry it through the current navigation. The standalone dashboard embeds both themes.
+
+In the colorful overview, four counters describe the filtered result set. The analysis count is the number of distinct complete analysis destinations. Curated strategy cards open their ordinary dashboards. Blue, gold, orange and gray allocation segments represent stocks, gold, BTC and RF respectively. A strategy dashboard distinguishes strategic targets from positions and RF reserves at its last weekly close. Variable strategies have an explicit variable-target label.
+
+On **Skuteczność sygnałów**, *Pełne przebiegi / wymagane* counts verified coalition masks once each. The help in the column heading explains the evidence requirement. Green identifies a complete analysis, amber identifies missing simulations and gray indicates incomplete or inapplicable evidence. The count and availability text remain visible in both themes.
+
+In a complete analysis, the outcome cards compare the fully enabled strategy with its compatible passive variant. Relative drawdown reduction is a percentage of the passive drawdown. Absolute reduction and CAGR differences are in percentage points. Terminal wealth is measured after settlement. Use *Miara* and *Oś wartości* to compare variants with zero-based bars or fitted points. *Miara wpływu* places isolated signal effects beside their Shapley contributions on a shared zero-centered scale.
+
+Under *Okresy historyczne*, choose *Mapa cieplna* or *Tabela*. The matrix includes the selected date range and calendar years. Choose returns, return differences, maximum drawdown or drawdown reduction. Red shading indicates losses or larger drawdowns. Each cell has a numerical value and *Pełna precyzja* displays its full recorded or calculated precision. Partial years are marked *niepełny*. Detailed tables, source dashboards and downloads remain in the attribution panel. [17B.1.3 implementation report and screenshots](IMPLEMENTATION_REPORT_17B1_3.md)
 
 ### Signal effectiveness for fixed-allocation portfolios
 

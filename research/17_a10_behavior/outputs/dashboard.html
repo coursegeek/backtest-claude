@@ -58,6 +58,90 @@ tr.selected{box-shadow:inset 4px 0 #087968}tr.selected button,button[aria-presse
 }
 
 </style>
+<style>.theme-choice{display:inline-flex!important;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+header .theme-choice select{background:#fff;color:#24374b;font:inherit;border:1px solid #becbd6;border-radius:5px;padding:5px 8px}
+html:not([data-theme=colorful]) .colorful-only,[data-theme=colorful] .classic-only{display:none!important}
+[data-theme=colorful]{--ink:#172e48;--sub:#485e73;--edge:#d4dfe8;--blue:#276498;--green:#157454;--red:#aa3946;--amber:#885913}
+[data-theme=colorful] body{color:var(--ink);background:#eff3f7;font-family:system-ui,sans-serif}
+[data-theme=colorful] header{background:#172e48;color:white;border-bottom:4px solid #5188b8}
+[data-theme=colorful] header>div{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px}
+[data-theme=colorful] header h1{font:650 clamp(25px,3vw,40px)/1.14 system-ui,sans-serif;letter-spacing:-.04em;margin:0}
+[data-theme=colorful] header a{color:#e0edff;text-decoration-thickness:1px;text-underline-offset:4px}
+[data-theme=colorful] header p,[data-theme=colorful] header .statline{color:#dbe5ed}
+[data-theme=colorful] h2,[data-theme=colorful] details.panel>summary,[data-theme=colorful] #mechanizm summary{font:650 clamp(20px,2vw,27px)/1.25 system-ui,sans-serif!important;letter-spacing:-.035em;color:var(--ink)}
+[data-theme=colorful] h3{font-size:17px;line-height:1.35;color:#233c55}
+[data-theme=colorful] main>section,[data-theme=colorful] .metric,[data-theme=colorful] details.panel{border-color:var(--edge);border-radius:8px}
+[data-theme=colorful] main a{color:#205d91;text-underline-offset:2px}
+[data-theme=colorful] section p,[data-theme=colorful] details.panel p{color:var(--sub)}
+[data-theme=colorful] summary{color:#295d84}
+[data-theme=colorful] input,[data-theme=colorful] button,[data-theme=colorful] select{color:#20394f;border-color:#abbaCA}
+[data-theme=colorful] input[type=checkbox]{accent-color:#24699a}
+[data-theme=colorful] :is(button,input,summary,select,a):focus-visible{outline:3px solid #3279b5;outline-offset:2px}
+[data-theme=colorful] button:hover{background:#e8f1fa}
+[data-theme=colorful] button[aria-pressed=true],[data-theme=colorful] tr.selected button{background:#214d74;color:white}
+[data-theme=colorful] tr.selected{background:#e5f0fa;box-shadow:inset 4px 0 #357cb0}
+[data-theme=colorful] thead th,[data-theme=colorful] .rules-table th{background:#e9eff5;color:#2c455d}
+[data-theme=colorful] th.group{background:#f0f4f8;color:#435b70}
+[data-theme=colorful] #results tr[data-id]:hover,[data-theme=colorful] tr[aria-current=true]{background:#edf5fc}
+[data-theme=colorful] table{font-variant-numeric:tabular-nums}
+[data-theme=colorful] .charts article{border:1px solid var(--edge);border-radius:7px;padding:12px 10px 0}
+[data-theme=colorful] .charts h3{margin:0 6px}
+[data-theme=colorful] .metric,[data-theme=colorful] .kpi{border:1px solid var(--edge);border-top:3px solid #407bb9;background:white;border-radius:6px;padding:13px 15px;min-width:0}
+[data-theme=colorful] .metric:nth-child(2),[data-theme=colorful] .kpi:nth-child(2){border-top-color:#20916a}
+[data-theme=colorful] .metric:nth-child(3),[data-theme=colorful] .kpi:nth-child(3){border-top-color:#c69735}
+[data-theme=colorful] .kpi:nth-child(4){border-top-color:#7664aa}
+[data-theme=colorful] .metric strong,[data-theme=colorful] .kpi strong{display:block;color:var(--ink);font:650 clamp(21px,2vw,31px)/1.18 system-ui,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:4px 0}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:12px 0 16px}
+.kpi span,.kpi small{display:block;color:#465c70;font-size:13px}
+[data-theme=colorful] .kpi[data-tone=good]{border-top-color:var(--green)}[data-theme=colorful] [data-tone=good] strong,[data-theme=colorful] td[data-tone=good]{color:var(--green)}
+[data-theme=colorful] .kpi[data-tone=bad]{border-top-color:var(--red)}[data-theme=colorful] [data-tone=bad] strong,[data-theme=colorful] td[data-tone=bad]{color:var(--red)}
+[data-theme=colorful] .kpi[data-tone=caution]{border-top-color:#b8842e}[data-theme=colorful] [data-tone=caution] strong{color:var(--amber)}
+.allocation-graphic{font-size:12px;line-height:1.4;margin:6px 0;color:#516478}
+.allocation-track{height:7px;display:flex;max-width:23rem;overflow:hidden;border-radius:3px;background:#dce4ed}
+header .allocation-graphic small{color:#e5edf6;font-size:12px}
+header .allocation-track{height:9px;margin:4px 0}.allocation-track span+span{border-left:1px solid white}
+[data-theme=colorful] .key.on{background:#e7f3ed}[data-theme=colorful] .key.off{background:#fae8e4}
+[data-theme=colorful] #totals span{background:#f1f5f9;border-radius:4px;padding:4px 8px}
+.coverage{display:inline-grid;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.coverage progress{width:82px;height:7px;appearance:none;border:0;border-radius:5px;overflow:hidden;color:var(--fill);background:#e6ebf0}
+.coverage progress::-webkit-progress-bar{background:#e6ebf0}.coverage progress::-webkit-progress-value{background:var(--fill)}.coverage progress::-moz-progress-bar{background:var(--fill)}
+[data-status=complete]{--fill:#21805d;--tint:#e4f3eb;--text:#17593f}[data-status=missing]{--fill:#b68026;--tint:#f9efd8;--text:#745114}
+[data-theme=colorful] .status-label{background:var(--tint,#ecf0f4);color:var(--text,#47596b);font-weight:550;font-size:12px;padding:3px 7px;border-radius:4px}
+.coverage{--fill:#8894a1}.coverage[data-status=complete]{--fill:#21805d}.coverage[data-status=missing]{--fill:#b68026}
+.column-help{font-size:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:4px;border:0;padding:0;background:transparent}
+#coverageTip{position:fixed;z-index:20;max-width:min(300px,calc(100vw - 20px));padding:10px 14px;background:#20374c;color:white;border-radius:5px;font:13px/1.5 system-ui}
+@media(min-width:950px){.outcomes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){[data-theme=colorful] header{padding-block:10px}[data-theme=colorful] .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}[data-theme=colorful] .kpi{padding:10px}[data-theme=colorful] .kpi strong{font-size:20px}[data-theme=colorful] header .statline{font-size:12px}}
+.signal-layout{display:flex;flex-direction:column;gap:14px}.signal-layout>div{min-width:0}
+.signal-summary{order:1}.signal-variants{order:3}.signal-effects{order:4}.signal-history{order:5}.signal-paths{order:6}.signal-reference{order:2}
+[data-theme=colorful] .signal-paths{order:5}[data-theme=colorful] .signal-history{order:6}[data-theme=colorful] .signal-reference{order:7}
+[data-theme=colorful] .signal-layout>div+div{border-top:1px solid var(--edge);padding-top:16px}
+[data-theme=colorful] .signal-layout h3{margin:0 0 8px}
+[data-theme=colorful] details.panel .signal-reference summary,[data-theme=colorful] .signal-history details summary{font:600 16px system-ui}
+.effect-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.effect-columns article{min-width:0;background:#f6f8fb;border:1px solid #dce5ed;border-radius:6px;padding:12px}
+.effect-columns h4{margin:0}.effect-columns p{font-size:13px}.measure-chart{display:grid;gap:7px;margin:12px 0}
+.measure-row{display:grid;grid-template-columns:minmax(5em,20%) minmax(0,1fr) minmax(5em,max-content);gap:10px;align-items:center;font-size:13px}
+.measure-row .measure-name{line-height:1.25;color:#304258}.measure-row strong{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.measure-track{position:relative;background:#edf1f5;height:14px;border-radius:2px}.measure-track::after{content:"";position:absolute;inset: -2px auto -2px var(--origin);border-left:1px solid #607286}
+.measure-mark{position:absolute;height:100%;border-radius:2px}.measure-mark.point{width:9px;height:9px;top:2px;transform:translateX(-50%);border-radius:50%}
+.axis-caption{color:#4d6176;font-size:12px}
+#periodHeat td{text-align:center;font-weight:600}#periodHeat th{white-space:normal}#periodHeat table{width:100%}
+@media(max-width:820px){.effect-columns{grid-template-columns:1fr}}
+@media(max-width:500px){.measure-row{gap:6px;grid-template-columns:minmax(4em,22%) minmax(25px,1fr) max-content}.measure-row strong{font-size:12px}}
+.measure-chart{grid-template-columns:minmax(5em,20%) minmax(0,1fr) max-content;gap:7px 10px}
+.measure-row{grid-template-columns:subgrid;grid-column:1/-1;column-gap:inherit}
+#strategyCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#strategyCards:empty{display:none}.strategy-card{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;padding:10px 12px;border:1px solid #d3dfe9;background:#fff;border-radius:6px;text-decoration:none}
+.strategy-card:hover{border-color:#5989b0;background:#f8fbff}.strategy-card strong{font-size:17px}.strategy-card>span{font-size:12px;color:#516277}
+.strategy-card .allocation-graphic{grid-column:1/-1;margin:7px 0 0}.strategy-card .allocation-graphic small{font-size:11px;line-height:1.35;display:block;margin-top:3px}
+#headerAllocation,#headerExposure{max-width:40rem}
+header .allocation-graphic{color:#e5edf6}header .intro>div:first-child{max-width:min(100%,42rem)}
+header #targetDescription{color:white}
+@media(max-width:900px){#strategyCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#strategyCards{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px}.strategy-card{flex:0 0 68%;scroll-snap-align:start}
+.measure-chart{grid-template-columns:minmax(4em,22%) minmax(25px,1fr) max-content;column-gap:6px}}
+</style>
 <script>/**
 * plotly.js v3.7.0
 * Copyright 2012-2026, Plotly, Inc.
@@ -3942,7 +4026,7 @@ return Plotly;
 }));</script>
 </head>
 <body>
-<header><div class="intro"><div><h1>Portfel A10</h1><p>Zachowanie portfela · Akcje 60% · Złoto 30% · BTC 10%</p></div><div class="statline"><strong>2018-01-05 — 2026-07-31</strong>448 tygodni obserwacji</div></div></header>
+<header><div class="intro"><div><h1>Portfel A10</h1><p class="classic-only">Zachowanie portfela · Akcje 60% · Złoto 30% · BTC 10%</p><div id="headerAllocation"></div><div id="headerExposure"></div></div><div class="statline"><strong>2018-01-05 — 2026-07-31</strong>448 tygodni obserwacji</div><label class="theme-choice">Motyw <select id="theme"><option value="colorful">Kolorowy analityczny</option><option value="classic">Klasyczny</option></select></label></div></header>
 <nav aria-label="Sekcje raportu"><div><a href="#wynik">Wynik</a><a href="#sygnaly">Sygnały</a><a href="#sklad">Skład</a><a href="#korekty">Korekty wag</a><a href="#os">Oś transakcji</a><a href="#rejestr">Rejestr</a></div></nav>
 <main>
 
@@ -4005,7 +4089,7 @@ return Plotly;
 <script>"use strict";
 
 // Scope storage to this bundle's index (or to the standalone file).
-const settingsLocation = new URL(document.getElementById("switcher") ? "../index.html" : location.pathname, location.href);
+const settingsLocation = new URL(document.getElementById("switcher") ? "../index.html" : document.body.hasAttribute("data-explorer-index") ? "index.html" : location.pathname, location.href);
 const settingsPrefix = "backtest.strategy-explorer.v1:" + settingsLocation.pathname + ":";
 function storageNotice(message) {
   const node = document.getElementById("storageNote");
@@ -4050,7 +4134,7 @@ function rememberBasis(basis) {
   }
 }
 function basisLink(path, basis) {
-  return path + "?basis=" + basis;
+  return themeLink(path + "?basis=" + basis);
 }
 function showPerformance(container, stats, basis, paired=true) {
   const spec = metricBases[basis];
@@ -4069,7 +4153,9 @@ function showPerformance(container, stats, basis, paired=true) {
     th.textContent=label; row.append(th);
     const values=paired ? stats[key] : [stats[key][0]];
     values.forEach((value,i)=>{
-      row.insertCell().textContent=format(value,unit)+" "+(unit==="%" && i===2 ? "p.p." : unit);
+      const cell=row.insertCell();
+      if(i===2 && Number.isFinite(value) && value!==0)cell.dataset.tone=(key===spec.drawdown?value<0:value>0)?"good":"bad";
+      cell.textContent=format(value,unit)+" "+(unit==="%" && i===2 ? "p.p." : unit);
     });
   }
   container.replaceChildren(table);
@@ -4078,6 +4164,123 @@ function showPerformance(container, stats, basis, paired=true) {
   note.textContent="Redukcja obsunięcia "+spec.label+": "+format(stats[prefix+"reduction_pp"])+" p.p. · "+
     format(stats[prefix+"reduction_pct"])+"% względem portfela pasywnego.";
   container.append(note);
+}
+</script><script>"use strict";
+
+// Page-specific storage on file:// can be isolated. Also pass the current view in local HTML links.
+const themeSelector = document.getElementById("theme");
+const validThemes = ["classic","colorful"];
+const linkedTheme = new URLSearchParams(location.search).get("theme");
+const initialTheme = validThemes.includes(linkedTheme) ? linkedTheme : readSetting("theme");
+themeSelector.value = initialTheme === "classic" ? "classic" : "colorful";
+document.documentElement.dataset.theme = themeSelector.value;
+if (validThemes.includes(linkedTheme)) writeSetting("theme",linkedTheme);
+const colorfulTheme = () => document.documentElement.dataset.theme === "colorful";
+function themeLink(path) {
+  const url = new URL(path,location.href);
+  url.searchParams.set("theme",themeSelector.value);
+  return url.href;
+}
+themeSelector.onchange = () => {
+  document.documentElement.dataset.theme = themeSelector.value;
+  writeSetting("theme",themeSelector.value);
+  try { history.replaceState(null,"",themeLink(location.href)); } catch { /* local history may be restricted */ }
+  document.dispatchEvent(new Event("research-theme"));
+};
+function carryTheme(event) {
+  const anchor = event.target.closest("a[href]");
+  if (anchor && !anchor.hasAttribute("download") && !anchor.getAttribute("href").startsWith("#") &&
+      new URL(anchor.href).pathname.endsWith(".html")) anchor.href = themeLink(anchor.href);
+}
+document.addEventListener("click",carryTheme,true);
+document.addEventListener("auxclick",carryTheme,true);
+document.addEventListener("contextmenu",carryTheme,true);
+
+const assetPalette = {stocks:"#407bb9",gold:"#d1a43b",btc:"#eb8b32",rf:"#7e8999"};
+const assetLabels = {stocks:"Akcje",gold:"Złoto",btc:"BTC",rf:"RF bazowe"};
+const benefitColor = "#157454", adverseColor = "#aa3946";
+const variantPalette = {P:"#687583",S:assetPalette.stocks,G:assetPalette.gold,B:assetPalette.btc,
+  SG:"#865baa",SB:"#197b91",GB:"#9e597c"};
+function variantColor(key,keys) {
+  // A single enabled asset keeps its asset color. A combined full portfolio is green.
+  return key===keys.at(-1) && keys.length>2 ? benefitColor : variantPalette[key];
+}
+function allocationGraphic(rules, caption=false) {
+  const box=document.createElement("div");
+  box.className="allocation-graphic colorful-only";
+  if(rules.allocation_mode!=="fixed") {
+    box.textContent=rules.allocation_mode==="dynamic" || rules.allocation_mode==="walk-forward"
+      ? (rules.allocation_mode==="walk-forward"?"Walk-forward · zmienne wagi strategiczne":"Zmienne wagi strategiczne") : "Brak udokumentowanych wag";
+    return box;
+  }
+  const weights=Object.keys(assetPalette).map(a=>[a,rules.weights[a]?.[0]]);
+  if(weights.some(([,v])=>!Number.isFinite(v))) {box.textContent="Niepełne dane o wagach";return box;}
+  return drawAllocation(box,weights.map(([a,v])=>[assetLabels[a],v,assetPalette[a]]),"Cele strategiczne",caption);
+}
+function drawAllocation(box,weights,heading,caption) {
+  const track=document.createElement("div");track.className="allocation-track";
+  const labels=[];
+  for(const [label,v,color] of weights) if(v>0) {
+    const part=document.createElement("span");
+    part.style.width=(100*v)+"%";part.style.backgroundColor=color;
+    labels.push(label+" "+(100*v).toLocaleString("pl",{maximumFractionDigits:2})+"%");
+    track.append(part);
+  }
+  const text=heading+" · "+labels.join(" / ");
+  track.setAttribute("role","img");track.setAttribute("aria-label",text);track.title=text;
+  box.append(track);
+  if(caption){const label=document.createElement("small");label.textContent=text;box.append(label);}
+  return box;
+}
+
+const exposureColors={"Akcje":assetPalette.stocks,"Złoto":assetPalette.gold,"BTC":assetPalette.btc,
+  "RF":assetPalette.rf,"RF bazowy":assetPalette.rf,"Rezerwa RF akcji":"#9eaabc",
+  "Rezerwa RF złota":"#bdc6d1","Rezerwa RF BTC":"#dae0e6"};
+function closingAllocation(report) {
+  const data=report.figures.composition.data.filter(t=>t.stackgroup==="market");
+  const box=document.createElement("div");box.className="allocation-graphic colorful-only";
+  return drawAllocation(box,data.map(t=>[t.name,t.y.at(-1),exposureColors[t.name]]),
+    "Pozycje i rezerwy · "+report.lastPortfolioWeek,true);
+}
+
+function reportPlotLayout(layout) {
+  const result=structuredClone(layout);
+  if (!colorfulTheme()) return result;
+  result.paper_bgcolor="#ffffff";result.plot_bgcolor="#ffffff";
+  result.font={...result.font,family:"system-ui, sans-serif",color:"#26384d",size:12};
+  result.hoverlabel={...result.hoverlabel,bgcolor:"#172e48",bordercolor:"#172e48",font:{color:"white",size:12}};
+  result.legend={...result.legend,font:{size:12,color:"#28394d"}};
+  for(const axis of ["xaxis","yaxis"]) result[axis]={...result[axis],gridcolor:"#dce4ec",linecolor:"#bcc9d6",tickcolor:"#9faec0"};
+  for(const shape of result.shapes || []){
+    if(shape.fillcolor==="#e6f4ee")shape.fillcolor="#e7f3ed";
+    if(shape.fillcolor==="#fbe8e2")shape.fillcolor="#fae8e4";
+  }
+  return result;
+}
+function themedTimeSeries(id,figure,attribution) {
+  const layout=reportPlotLayout(figure.layout);
+  const keys=Object.keys(attribution?.metrics || {});
+  const data=figure.data.map((source,i)=>{
+    const trace={...source};
+    if(source.line)trace.line={...source.line};
+    if(source.marker)trace.marker={...source.marker};
+    if(!colorfulTheme())return trace;
+    let color;
+    if(["nav","drawdown","relative"].includes(id) && !trace.meta?.reason)
+      color=trace.name.startsWith("Pasywny")?variantPalette.P:"#246b9e";
+    if(assetPalette[id]) color=trace.name==="Cena sygnałowa"?assetPalette[id]:
+      trace.name.startsWith("SMA")?"#30445d":trace.name.includes("próg")?"#72567b":undefined;
+    if(id==="composition") color=exposureColors[trace.name.replace("Cel · ","")];
+    if(["signalNav","signalRelative","signalDrawdown"].includes(id))color=variantColor(keys[i],keys);
+    if(id==="signalShapley")color=exposureColors[trace.name] || benefitColor;
+    if(color){
+      if(trace.line)trace.line.color=color;
+      if(trace.marker)trace.marker.color=color;
+      if(trace.fillcolor)trace.fillcolor=color;
+    }
+    return trace;
+  });
+  return {data,layout};
 }
 </script><script>"use strict";
 
@@ -4199,7 +4402,16 @@ function sync(plot, event) {
 function chartOptions(plot) {
   const narrow = plot.clientWidth < 570;
   const days = (millis(sharedRange[1]) - millis(sharedRange[0])) / day;
-  const extra = narrow ? ({nav:70, drawdown:28, composition:145, stocks:64, gold:64, btc:64}[plot.id] || 12) : 0;
+  const legend = report.figures[plot.id].data;
+  let legendRows=1, used=0;
+  if(plot.id.startsWith("signal")) {
+    for(const trace of legend){
+      const width=52+7*trace.name.length;
+      if(used && used+width>plot.clientWidth-100){legendRows++;used=0;}
+      used+=width;
+    }
+  }
+  const extra = plot.id.startsWith("signal") ? 24*(legendRows-1) : narrow ? ({nav:70, drawdown:28, composition:145, stocks:64, gold:64, btc:64}[plot.id] || 12) : 0;
   return {height: chartState.get(plot).height + extra, "margin.b": 62 + extra,
           "margin.l": narrow ? 55 : 76, "margin.r": narrow ? 12 : 26,
           "xaxis.tickformat": days < 100 ? "%d.%m" : days < 1100 ? "%Y-%m" : "%Y",
@@ -4208,8 +4420,10 @@ function chartOptions(plot) {
 async function draw(plot) {
   const state = chartState.get(plot), fig = report.figures[plot.id];
   if (!state.created) {
-    fig.layout.xaxis.range = sharedRange.slice();
-    await Plotly.newPlot(plot, fig.data, fig.layout, {
+    const styled=themedTimeSeries(plot.id,fig,report.attribution);
+    styled.layout.xaxis.range = sharedRange.slice();
+    state.theme=themeSelector.value;
+    await Plotly.newPlot(plot, styled.data, styled.layout, {
       responsive:false, displayModeBar:false, showLink:false, displaylogo:false, doubleClick:false,
       showTips:!plot.closest("#signal-effectiveness")
     });
@@ -4218,6 +4432,18 @@ async function draw(plot) {
     plot.on("plotly_restyle", () => { if (!updating.has(plot)) refresh(); });
     plot.on("plotly_doubleclick", () => setRange(report.range, el("resetRange")));
     state.created = true;
+  }
+  if (state.theme !== themeSelector.value) {
+    const styled=themedTimeSeries(plot.id,fig,report.attribution);
+    for(const [i,t] of styled.data.entries())t.visible=plot.data[i].visible;
+    for(const axis of ["xaxis","yaxis"]) {
+      styled.layout[axis].range=plot._fullLayout[axis].range.slice();
+      styled.layout[axis].type=plot._fullLayout[axis].type;
+      styled.layout[axis].autorange=false;
+    }
+    state.theme=themeSelector.value;
+    updating.add(plot);
+    try { await Plotly.react(plot,styled.data,styled.layout); } finally { updating.delete(plot); }
   }
   // Update only changed properties. Internal relayout/restyle events never trigger another pass.
   const layout = plot._fullLayout;
@@ -4424,6 +4650,8 @@ function setupTable() {
   renderTable();
 }
 
+document.addEventListener("research-theme",refresh);
+el("headerExposure").append(closingAllocation(report));
 let dashboardBasis = initialBasis();
 function updateDashboardBasis() {
   if (el("basis")) {
@@ -4516,6 +4744,7 @@ function ruleElement(tag,text) {
 }
 function renderRules(container,rules) {
   container.replaceChildren(ruleElement("p",allocationText(rules)));
+  container.append(allocationGraphic(rules));
   const add=text=>container.append(ruleElement("p",text));
   if(rules.scan) {
     add(scanText(rules)+" · parametr: "+(rules.scan.parameter ?? ruleMissing)+
@@ -4588,6 +4817,7 @@ function renderRules(container,rules) {
 const savedRules=document.getElementById("ruleData");
 if(savedRules) {
   const rules=JSON.parse(savedRules.textContent);
+  document.getElementById("headerAllocation").append(allocationGraphic(rules,true));
   renderRules(document.getElementById("ruleDetails"),rules);
   for(const node of document.querySelectorAll("[data-signal-caption]"))
     node.textContent=assetSummary(rules,node.dataset.signalCaption,false);

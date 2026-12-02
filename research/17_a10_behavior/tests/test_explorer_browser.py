@@ -27,6 +27,7 @@ def test_local_strategy_explorer(width):
         page.on("console", lambda m:errors.append(m.text) if m.type=="error" else None)
         page.on("request", lambda r:external.append(r.url) if not r.url.startswith("file:") else None)
         page.goto((BUNDLE / "index.html").as_uri())
+        page.locator("#theme").select_option("classic")
         table = page.locator("#results tr[data-id]")
         assert table.count() == 8
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
